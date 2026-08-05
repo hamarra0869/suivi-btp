@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>DEKROU BTP — Suivi Intégral de Chantiers</title>
+  
+  <meta name="theme-color" content="#d97706">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  
+  <!-- Manifest PWA Intégré -->
+  <link rel="manifest" href='data:application/manifest+json,{"name":"DEKROU BTP","short_name":"DEKROU BTP","start_url":".","display":"standalone","background_color":"#0f172a","theme_color":"#d97706","icons":[{"src":"https://fav.farm/🏗️","sizes":"512x512","type":"image/png"}]}'>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              500: '#d97706',
+              600: '#b45309',
+              700: '#92400e'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+    input, select, textarea { -webkit-user-select: text; user-select: text; }
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen pb-24 font-sans antialiased">
+
+  <!-- Bannière PWA Installation -->
+  <div id="pwaBanner" class="hidden bg-amber-600 text-white px-4 py-2.5 flex justify-between items-center text-xs font-semibold shadow-md sticky top-0 z-40">
+    <span class="flex items-center gap-2">📱 Installer DEKROU BTP sur l'écran d'accueil</span>
+    <button onclick="installPWA()" class="bg-white text-amber-900 px-3 py-1 rounded-lg font-bold text-[11px] shadow hover:bg-slate-100 transition">Installer</button>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastNotification" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900 border border-amber-500/30 text-white px-4 py-2.5 rounded-xl shadow-2xl text-xs font-semibold flex items-center gap-2 transition-all duration-300 opacity-0 pointer-events-none transform translate-y-4">
+    <span id="toastIcon">✨</span>
+    <span id="toastMessage">Notification</span>
+  </div>
+
+  <!-- Header App -->
+  <header class="bg-slate-900/90 border-b border-slate-800 sticky top-0 z-30 backdrop-blur">
+    <div class="max-w-md mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 bg-amber-500/20 border border-amber-500/40 rounded-xl flex items-center justify-center text-lg shadow-lg">
+          🏗️
+        </div>
+        <div>
+          <h1 class="font-black text-base text-white tracking-tight flex items-center gap-1.5">
+            DEKROU <span class="text-amber-500">BTP</span>
+          </h1>
+          <p class="text-[10px] text-slate-400 font-medium">Suivi de Construction & Projets</p>
+        </div>
+      </div>
+      <div class="flex gap-1.5">
+        <button onclick="openFeedbackModal()" class="bg-slate-800 hover:bg-slate-700 text-amber-400 border border-slate-700 text-xs px-2.5 py-1.5 rounded-xl font-bold transition flex items-center gap-1">
+          💡 Avis
+        </button>
+        <button onclick="openBackupModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs px-2 py-1.5 rounded-xl border border-slate-700">
+          💾 Secours
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Conteneur Principal -->
+  <main class="max-w-md mx-auto px-4 pt-4 space-y-4">
+
+    <!-- KPI Synthèse BTP -->
+    <section class="bg-gradient-to-br from-slate-900 to-slate-900/80 p-4 rounded-2xl border border-slate-800 shadow-xl relative overflow-hidden">
+      <div class="flex justify-between items-start mb-1">
+        <div class="text-xs font-medium text-slate-400 uppercase tracking-wider">Vue d'ensemble des Chantiers</div>
+      </div>
+      
+      <div id="activeProjectsCount" class="text-3xl font-black text-amber-400 my-1">0 Chantier(s)</div>
+      
+      <div class="grid grid-cols-2 gap-2 pt-3 border-t border-slate-800 mt-2 text-xs">
+        <div>
+          <span class="text-slate-400 block text-[10px]">💰 Total Engagé :</span>
+          <span id="totalSpentBudget" class="font-bold text-emerald-400">0 FCFA</span>
+        </div>
+        <div>
+          <span class="text-slate-400 block text-[10px]">🧱 Dépenses Matériaux :</span>
+          <span id="totalMaterialBudget" class="font-bold text-sky-400">0 FCFA</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Recherche textuelle & Sélecteur -->
+    <div class="space-y-2">
+      <input type="text" id="searchInput" oninput="renderProjects()" placeholder="🔍 Rechercher projet, client, lieu ou entrepreneur..." 
+             class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-500 transition">
+    </div>
+
+    <!-- Liste des Chantiers -->
+    <section id="projectsList" class="space-y-3"></section>
+
+  </main>
+
+  <!-- Bouton Flottant Ajout Projet -->
+  <div class="fixed bottom-5 left-0 right-0 max-w-md mx-auto px-4 z-20">
+    <button onclick="openNewProjectModal()" class="w-full bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-slate-950 font-black py-3.5 rounded-xl shadow-xl flex items-center justify-center gap-2 text-base active:scale-[0.98] transition">
+      <span class="text-xl">+</span> CRÉER UN NOUVEAU CHANTIER
+    </button>
+  </div>
+
+  <!-- ==================== MODALES ==================== -->
+
+  <!-- Modal Nouveau Projet -->
+  <div id="modalNewProject" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-slate-900 w-full max-w-md rounded-t-2xl sm:rounded-2xl border border-slate-800 p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+        <h3 id="modalProjectTitle" class="font-bold text-base text-white">Nouveau Chantier BTP</h3>
+        <button onclick="closeModal('modalNewProject')" class="text-slate-400 hover:text-white font-bold text-xl">&times;</button>
+      </div>
+      <form id="formNewProject" onsubmit="handleSaveProject(event)" class="space-y-3">
+        <input type="hidden" id="editProjectId">
+        
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Nom du Projet / Immeuble *</label>
+          <input type="text" id="projName" required placeholder="Ex: Duplex R+1 Villa Riviera" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-white">
+        </div>
+
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Client / Maître d'Ouvrage *</label>
+          <input type="text" id="projClient" required placeholder="Ex: M. Jean Kouassi" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-white">
+        </div>
+
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Téléphone Client (WhatsApp +225) *</label>
+          <input type="tel" id="projPhone" required value="+225 " class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs font-mono font-bold text-amber-400">
+        </div>
+
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Localisation du Chantier *</label>
+          <input type="text" id="projLocation" required placeholder="Ex: Bingerville, Carrefour Marché" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-white">
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Budget Total Prévisionnel *</label>
+            <input type="number" id="projBudget" required min="0" placeholder="Ex: 25000000" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs font-bold text-emerald-400">
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Date de Démarrage *</label>
+            <input type="date" id="projStartDate" required class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2 text-xs text-white">
+          </div>
+        </div>
+
+        <button type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-3 rounded-xl text-xs transition mt-2">Enregistrer le Chantier</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Détail & Suivi du Chantier -->
+  <div id="modalProjectDetail" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-slate-900 w-full max-w-md rounded-t-2xl sm:rounded-2xl border border-slate-800 p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b border-slate-800 pb-2">
+        <div>
+          <h3 id="detProjName" class="font-bold text-base text-white">-</h3>
+          <p id="detProjClient" class="text-xs text-amber-400 font-medium">-</p>
+        </div>
+        <button onclick="closeModal('modalProjectDetail')" class="text-slate-400 hover:text-white font-bold text-xl">&times;</button>
+      </div>
+
+      <!-- État d'avancement principal -->
+      <div class="bg-slate-950 p-3 rounded-xl space-y-2 border border-slate-800 text-xs">
+        <div class="flex justify-between items-center">
+          <span class="text-slate-400">Étape Actuelle :</span>
+          <span id="detProjStepBadge" class="font-bold text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/30">-</span>
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]">
+            <span class="text-slate-400">Progression globale</span>
+            <span id="detProjProgressPercent" class="font-mono font-bold text-white">0%</span>
+          </div>
+          <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+            <div id="detProjProgressBar" class="bg-amber-500 h-full w-0 transition-all duration-300"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Changement d'étape -->
+      <div class="space-y-1.5">
+        <label class="block text-xs font-semibold text-slate-300">🏗️ Mettre à jour l'étape du chantier :</label>
+        <select id="stepSelect" onchange="updateProjectStep(this.value)" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-amber-400 font-bold focus:outline-none">
+          <option value="Etude & Terrassement">1. Étude & Terrassement</option>
+          <option value="Fondations & Soubassement">2. Fondations & Soubassement</option>
+          <option value="Elévation des Murs (Gros Œuvre)">3. Élévation des Murs (Gros Œuvre)</option>
+          <option value="Coulage Dalle / Plancher">4. Coulage Dalle / Plancher</option>
+          <option value="Charpente & Couverture">5. Charpente & Couverture</option>
+          <option value="Etanchéité & Plomberie/Electricité">6. Plomberie & Électricité</option>
+          <option value="Enduits & Carrelage">7. Enduits & Carrelage</option>
+          <option value="Peinture & Finitions">8. Peinture & Finitions</option>
+          <option value="Livraison Réception">9. Livraison & Réception</option>
+        </select>
+      </div>
+
+      <!-- Module Ajout Dépense/Matériel -->
+      <div class="space-y-2 pt-2 border-t border-slate-800">
+        <h4 class="text-xs font-bold text-slate-300">➕ Enregistrer un Achat / Dépense</h4>
+        <div class="grid grid-cols-2 gap-2">
+          <input type="text" id="expenseDesc" placeholder="Ex: 100 sacs de ciment" class="bg-slate-950 border border-slate-800 rounded-xl p-2 text-xs text-white">
+          <input type="number" id="expenseAmount" placeholder="Montant FCFA" class="bg-slate-950 border border-slate-800 rounded-xl p-2 text-xs font-bold text-emerald-400">
+        </div>
+        <button onclick="addProjectExpense()" class="w-full bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700 py-2 rounded-xl text-xs font-bold">
+          Ajouter la dépense
+        </button>
+      </div>
+
+      <!-- Historique Dépenses -->
+      <div>
+        <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Historique des Achats & Matériaux</h4>
+        <div id="detProjExpensesList" class="space-y-1.5 max-h-36 overflow-y-auto text-xs"></div>
+      </div>
+
+      <!-- Envoi Rapport WhatsApp -->
+      <button onclick="sendWhatsAppBtpReport()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-xl text-xs shadow-lg transition flex items-center justify-center gap-2">
+        <span>💬 Envoyer Rapport de Chantier au Client (WhatsApp)</span>
+      </button>
+
+      <div class="pt-2 flex gap-2">
+        <button onclick="openEditProjectModal()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-white text-xs py-2 rounded-xl font-semibold">✏️ Modifier</button>
+        <button onclick="deleteCurrentProject()" class="bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 text-xs px-3 py-2 rounded-xl">Supprimer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Backup / Secours -->
+  <div id="modalBackup" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-slate-900 w-full max-w-md rounded-t-2xl sm:rounded-2xl border border-slate-800 p-5 space-y-4">
+      <div class="flex justify-between items-center border-b border-slate-800 pb-2">
+        <h3 class="font-bold text-base text-white">Sauvegarde & Secours BTP</h3>
+        <button onclick="closeModal('modalBackup')" class="text-slate-400 hover:text-white font-bold text-xl">&times;</button>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed">Données enregistrées localement sur votre appareil.</p>
+      <div class="space-y-2 pt-2">
+        <button onclick="exportDataCSV()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-2">📊 Exporter en Excel / CSV</button>
+        <button onclick="exportDataJSON()" class="w-full bg-slate-800 hover:bg-slate-700 text-white font-semibold py-2.5 rounded-xl text-xs flex items-center justify-center gap-2">📥 Sauvegarde (.JSON)</button>
+        <label class="block w-full bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-300 font-semibold py-2.5 rounded-xl text-xs text-center cursor-pointer">
+          📤 Restaurer un Fichier DEKROU BTP
+          <input type="file" id="importFileInput" accept=".json" onchange="importDataJSON(event)" class="hidden">
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE RETOURS & AVIS CLIENT -->
+  <div id="feedbackModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-slate-900 w-full max-w-md rounded-2xl border border-amber-500/40 p-5 space-y-4 relative shadow-2xl">
+      <button onclick="closeFeedbackModal()" class="absolute top-3 right-3 text-slate-400 hover:text-white font-bold text-sm">✕</button>
+
+      <div class="text-center space-y-1">
+        <div class="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-400 text-2xl flex items-center justify-center mx-auto mb-1">💬</div>
+        <h3 class="font-black text-lg text-white">Vos impressions comptent !</h3>
+        <p class="text-xs text-slate-400">Aidez-nous à perfectionner DEKROU BTP.</p>
+      </div>
+
+      <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-2 text-xs text-slate-300">
+        <p>Vous utilisez <strong>DEKROU BTP</strong> pour suivre vos chantiers de construction.</p>
+        <p class="text-slate-400 text-[11px]">Quelles fonctionnalités métier aimeriez-vous voir ajouter (ex: gestion du personnel, suivi béton) ?</p>
+      </div>
+
+      <button onclick="sendFeedbackWhatsApp()" 
+        class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-xl text-xs transition shadow-lg flex items-center justify-center gap-2">
+        <span>💬 Envoyer mes retours sur WhatsApp</span>
+      </button>
+
+      <button onclick="closeFeedbackModal()" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs py-2 rounded-xl font-semibold transition">
+        Continuer l'utilisation
+      </button>
+    </div>
+  </div>
+
+  <!-- SCRIPT LOGIQUE JS -->
+  <script>
+    const BTP_STEPS = [
+      "Etude & Terrassement",
+      "Fondations & Soubassement",
+      "Elévation des Murs (Gros Œuvre)",
+      "Coulage Dalle / Plancher",
+      "Charpente & Couverture",
+      "Etanchéité & Plomberie/Electricité",
+      "Enduits & Carrelage",
+      "Peinture & Finitions",
+      "Livraison Réception"
+    ];
+
+    let projects = [];
+    let selectedProjectId = null;
+    let deferredPrompt;
+
+    document.addEventListener("DOMContentLoaded", () => {
+      initDatabase();
+      setupPhonePrefixGuard();
+      registerServiceWorker();
+    });
+
+    // PWA Installation
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('pwaBanner').classList.remove('hidden');
+    });
+
+    function installPWA() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(() => {
+          document.getElementById('pwaBanner').classList.add('hidden');
+          deferredPrompt = null;
+        });
+      }
+    }
+
+    function registerServiceWorker() {
+      if ('serviceWorker' in navigator) {
+        const swCode = `
+          self.addEventListener('install', (e) => self.skipWaiting());
+          self.addEventListener('activate', (e) => self.clients.claim());
+          self.addEventListener('fetch', (e) => e.respondWith(fetch(e.request).catch(() => caches.match(e.request))));
+        `;
+        const blob = new Blob([swCode], { type: 'application/javascript' });
+        navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
+      }
+    }
+
+    function showToast(message, icon = "✨") {
+      const toast = document.getElementById("toastNotification");
+      document.getElementById("toastMessage").textContent = message;
+      document.getElementById("toastIcon").textContent = icon;
+      toast.classList.remove("opacity-0", "pointer-events-none", "translate-y-4");
+      setTimeout(() => {
+        toast.classList.add("opacity-0", "pointer-events-none", "translate-y-4");
+      }, 3500);
+    }
+
+    function setupPhonePrefixGuard() {
+      const phoneInput = document.getElementById("projPhone");
+      phoneInput.addEventListener("input", () => {
+        if (!phoneInput.value.startsWith("+225 ")) {
+          phoneInput.value = "+225 ";
+        }
+      });
+    }
+
+    function initDatabase() {
+      const saved = localStorage.getItem("vdi_dekrou_btp_projects");
+      if (saved) {
+        try { projects = JSON.parse(saved); } catch (e) { projects = []; }
+      }
+      renderProjects();
+    }
+
+    function saveData() {
+      localStorage.setItem("vdi_dekrou_btp_projects", JSON.stringify(projects));
+      renderProjects();
+    }
+
+    function openBackupModal() { openModal("modalBackup"); }
+    function openFeedbackModal() { openModal("feedbackModal"); }
+    function closeFeedbackModal() { closeModal("feedbackModal"); }
+
+    function sendFeedbackWhatsApp() {
+      const msg = encodeURIComponent(
+        `👋 Bonjour,\n\nVoici mes retours et suggestions concernant l'application *DEKROU BTP* :\n\n- `
+      );
+      window.open(`https://wa.me/?text=${msg}`, '_blank');
+      closeFeedbackModal();
+    }
+
+    function openModal(id) {
+      const modal = document.getElementById(id);
+      if (modal) modal.classList.remove("hidden");
+    }
+
+    function closeModal(id) {
+      const modal = document.getElementById(id);
+      if (modal) modal.classList.add("hidden");
+    }
+
+    function calculateProgress(stepName) {
+      const index = BTP_STEPS.indexOf(stepName);
+      if (index === -1) return 10;
+      return Math.round(((index + 1) / BTP_STEPS.length) * 100);
+    }
+
+    function renderProjects() {
+      const listEl = document.getElementById("projectsList");
+      const searchVal = document.getElementById("searchInput").value.toLowerCase();
+
+      listEl.innerHTML = "";
+
+      let totalSpent = 0;
+
+      projects.forEach(p => {
+        const spentOnProj = (p.expenses || []).reduce((sum, e) => sum + e.amount, 0);
+        totalSpent += spentOnProj;
+      });
+
+      document.getElementById("activeProjectsCount").textContent = `${projects.length} Chantier(s)`;
+      document.getElementById("totalSpentBudget").textContent = totalSpent.toLocaleString('fr-FR') + " FCFA";
+      document.getElementById("totalMaterialBudget").textContent = totalSpent.toLocaleString('fr-FR') + " FCFA";
+
+      const filtered = projects.filter(p => 
+        p.name.toLowerCase().includes(searchVal) ||
+        p.client.toLowerCase().includes(searchVal) ||
+        p.location.toLowerCase().includes(searchVal) ||
+        p.phone.includes(searchVal)
+      );
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="text-center py-10 text-slate-500 text-xs">Aucun chantier enregistré.</div>`;
+        return;
+      }
+
+      filtered.forEach(p => {
+        const spent = (p.expenses || []).reduce((sum, e) => sum + e.amount, 0);
+        const progress = calculateProgress(p.step);
+
+        const card = document.createElement("div");
+        card.className = "bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3 shadow-lg";
+
+        card.innerHTML = `
+          <div class="flex justify-between items-start border-b border-slate-800 pb-2">
+            <div>
+              <span class="bg-amber-500/10 text-amber-400 border border-amber-500/30 text-[10px] font-bold px-2 py-0.5 rounded-full">
+                📍 ${escapeHtml(p.location)}
+              </span>
+              <h4 class="font-bold text-sm text-white mt-1">${escapeHtml(p.name)}</h4>
+              <p class="text-[11px] text-slate-400">Client : <strong class="text-slate-200">${escapeHtml(p.client)}</strong></p>
+            </div>
+            <span class="text-[10px] font-mono font-bold text-amber-400 bg-slate-950 px-2 py-1 rounded-lg border border-slate-800">
+              ${progress}%
+            </span>
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex justify-between text-[11px]">
+              <span class="text-slate-400">Étape : <strong class="text-slate-200">${escapeHtml(p.step)}</strong></span>
+            </div>
+            <div class="w-full bg-slate-950 h-1.5 rounded-full overflow-hidden border border-slate-800">
+              <div class="bg-amber-500 h-full" style="width: ${progress}%"></div>
+            </div>
+          </div>
+
+          <div class="flex justify-between items-center text-xs pt-1 border-t border-slate-800">
+            <span class="text-slate-400">Budget engagé: <strong class="text-emerald-400">${spent.toLocaleString('fr-FR')} FCFA</strong></span>
+            <button onclick="openProjectDetail('${p.id}')" class="bg-slate-800 hover:bg-slate-700 text-amber-400 border border-slate-700 text-xs px-3 py-1.5 rounded-xl font-bold">
+              🏗️ Suivi Chantier
+            </button>
+          </div>
+        `;
+        listEl.appendChild(card);
+      });
+    }
+
+    function openNewProjectModal() {
+      // Invite aux retours au bout de 3 chantiers créés
+      if (projects.length === 3 && !localStorage.getItem("vdi_btp_feedback_prompted")) {
+        localStorage.setItem("vdi_btp_feedback_prompted", "true");
+        openFeedbackModal();
+        return;
+      }
+      document.getElementById("modalProjectTitle").textContent = "Nouveau Chantier BTP";
+      document.getElementById("editProjectId").value = "";
+      document.getElementById("formNewProject").reset();
+      document.getElementById("projPhone").value = "+225 ";
+      openModal("modalNewProject");
+    }
+
+    function handleSaveProject(e) {
+      e.preventDefault();
+      const editId = document.getElementById("editProjectId").value;
+
+      if (editId) {
+        const p = projects.find(x => x.id === editId);
+        if (p) {
+          p.name = document.getElementById("projName").value.trim();
+          p.client = document.getElementById("projClient").value.trim();
+          p.phone = document.getElementById("projPhone").value.trim();
+          p.location = document.getElementById("projLocation").value.trim();
+          p.budget = parseFloat(document.getElementById("projBudget").value);
+          p.startDate = document.getElementById("projStartDate").value;
+        }
+        showToast("Fiche chantier mise à jour.", "✏️");
+      } else {
+        const newProj = {
+          id: "BTP-" + Date.now(),
+          name: document.getElementById("projName").value.trim(),
+          client: document.getElementById("projClient").value.trim(),
+          phone: document.getElementById("projPhone").value.trim(),
+          location: document.getElementById("projLocation").value.trim(),
+          budget: parseFloat(document.getElementById("projBudget").value),
+          startDate: document.getElementById("projStartDate").value,
+          step: "Etude & Terrassement",
+          expenses: [],
+          createdAt: new Date().toISOString()
+        };
+        projects.unshift(newProj);
+        showToast("Chantier créé avec succès !", "🏗️");
+      }
+
+      saveData();
+      closeModal("modalNewProject");
+    }
+
+    function openProjectDetail(id) {
+      selectedProjectId = id;
+      const p = projects.find(x => x.id === id);
+      if (!p) return;
+
+      document.getElementById("detProjName").textContent = p.name;
+      document.getElementById("detProjClient").textContent = `Client : ${p.client} (${p.location})`;
+      document.getElementById("detProjStepBadge").textContent = p.step;
+      document.getElementById("stepSelect").value = p.step;
+
+      const progress = calculateProgress(p.step);
+      document.getElementById("detProjProgressPercent").textContent = `${progress}%`;
+      document.getElementById("detProjProgressBar").style.width = `${progress}%`;
+
+      renderExpensesList(p);
+      openModal("modalProjectDetail");
+    }
+
+    function updateProjectStep(newStep) {
+      const p = projects.find(x => x.id === selectedProjectId);
+      if (!p) return;
+
+      p.step = newStep;
+      saveData();
+      openProjectDetail(p.id);
+      showToast("Étape du chantier mise à jour !", "⚙️");
+    }
+
+    function addProjectExpense() {
+      const p = projects.find(x => x.id === selectedProjectId);
+      if (!p) return;
+
+      const desc = document.getElementById("expenseDesc").value.trim();
+      const amt = parseFloat(document.getElementById("expenseAmount").value);
+
+      if (!desc || isNaN(amt) || amt <= 0) {
+        showToast("Veuillez saisir une description et un montant valide.", "⚠️");
+        return;
+      }
+
+      p.expenses.unshift({
+        id: "EXP-" + Date.now(),
+        desc,
+        amount: amt,
+        date: new Date().toISOString()
+      });
+
+      saveData();
+      document.getElementById("expenseDesc").value = "";
+      document.getElementById("expenseAmount").value = "";
+      renderExpensesList(p);
+      showToast("Dépense enregistrée !", "💰");
+    }
+
+    function renderExpensesList(p) {
+      const container = document.getElementById("detProjExpensesList");
+      container.innerHTML = "";
+
+      if (!p.expenses || p.expenses.length === 0) {
+        container.innerHTML = `<div class="p-2 text-slate-500">Aucun achat enregistré.</div>`;
+        return;
+      }
+
+      p.expenses.forEach(e => {
+        container.innerHTML += `
+          <div class="flex justify-between items-center bg-slate-950 p-2 rounded-xl border border-slate-800/80">
+            <div>
+              <span class="font-semibold text-slate-200">${escapeHtml(e.desc)}</span>
+              <span class="block text-[10px] text-slate-400">${new Date(e.date).toLocaleDateString('fr-FR')}</span>
+            </div>
+            <span class="font-bold text-emerald-400">${e.amount.toLocaleString('fr-FR')} FCFA</span>
+          </div>
+        `;
+      });
+    }
+
+    function sendWhatsAppBtpReport() {
+      const p = projects.find(x => x.id === selectedProjectId);
+      if (!p) return;
+
+      const progress = calculateProgress(p.step);
+      const totalSpent = (p.expenses || []).reduce((sum, e) => sum + e.amount, 0);
+
+      let msg = `🏗️ *RAPPORT DE CHANTIER — DEKROU BTP*\n`;
+      msg += `-----------------------------------\n`;
+      msg += `🏢 *Projet :* ${p.name}\n`;
+      msg += `👤 *Client :* ${p.client}\n`;
+      msg += `📍 *Lieu :* ${p.location}\n`;
+      msg += `-----------------------------------\n`;
+      msg += `⚙️ *Étape Actuelle :* *${p.step}*\n`;
+      msg += `📊 *Progression globale :* *${progress}%*\n`;
+      msg += `💰 *Budget Engagé :* ${totalSpent.toLocaleString('fr-FR')} FCFA\n`;
+      msg += `-----------------------------------\n`;
+      msg += `📋 *DERNIERS ACHATS & ACHEMINEMENTS :*\n`;
+
+      if (p.expenses && p.expenses.length > 0) {
+        p.expenses.slice(0, 5).forEach(e => {
+          msg += `  • ${e.desc} : ${e.amount.toLocaleString('fr-FR')} FCFA\n`;
+        });
+      } else {
+        msg += `  (Aucune dépense récente)\n`;
+      }
+
+      msg += `-----------------------------------\n`;
+      msg += `🔒 *Rapport généré via DEKROU BTP*`;
+
+      const cleanPhone = p.phone.replace(/[^0-9]/g, '');
+      window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    function openEditProjectModal() {
+      const p = projects.find(x => x.id === selectedProjectId);
+      if (!p) return;
+
+      closeModal("modalProjectDetail");
+      document.getElementById("modalProjectTitle").textContent = "Modifier la Fiche Chantier";
+      document.getElementById("editProjectId").value = p.id;
+      document.getElementById("projName").value = p.name;
+      document.getElementById("projClient").value = p.client;
+      document.getElementById("projPhone").value = p.phone;
+      document.getElementById("projLocation").value = p.location;
+      document.getElementById("projBudget").value = p.budget;
+      document.getElementById("projStartDate").value = p.startDate;
+      openModal("modalNewProject");
+    }
+
+    function deleteCurrentProject() {
+      projects = projects.filter(x => x.id !== selectedProjectId);
+      saveData();
+      closeModal("modalProjectDetail");
+      showToast("Chantier supprimé.", "🗑️");
+    }
+
+    function exportDataCSV() {
+      if (projects.length === 0) { showToast("Aucun projet à exporter.", "⚠️"); return; }
+      let csvContent = "data:text/csv;charset=utf-8,Nom Projet,Client,Telephone,Localisation,Etape,Budget total\n";
+      projects.forEach(p => {
+        csvContent += `"${p.name}","${p.client}","${p.phone}","${p.location}","${p.step}",${p.budget}\n`;
+      });
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement("a");
+      link.setAttribute("href", encodedUri);
+      link.setAttribute("download", `DEKROU_BTP_Chantiers_${new Date().toISOString().slice(0,10)}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    }
+
+    function exportDataJSON() {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(projects, null, 2));
+      const downloadAnchor = document.createElement('a');
+      downloadAnchor.setAttribute("href", dataStr);
+      downloadAnchor.setAttribute("download", `DEKROU_BTP_Backup_${new Date().toISOString().slice(0,10)}.json`);
+      document.body.appendChild(downloadAnchor);
+      downloadAnchor.click();
+      downloadAnchor.remove();
+    }
+
+    function importDataJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (Array.isArray(imported)) {
+            projects = imported;
+            saveData();
+            showToast("Données BTP restaurées !", "✅");
+            closeModal("modalBackup");
+          }
+        } catch (err) { showToast("Fichier invalide.", "❌"); }
+      };
+      reader.readAsText(file);
+    }
+
+    function escapeHtml(str) { return str ? str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;") : ''; }
+  </script>
+</body>
+</html>
