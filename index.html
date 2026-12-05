@@ -1,702 +1,456 @@
 <!DOCTYPE html>
-<html lang="fr" class="dark">
+<html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>DEKROU BTP — Suivi Intégral de Chantiers</title>
-  
-  <meta name="theme-color" content="#d97706">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  
-  <!-- Manifest PWA Intégré -->
-  <link rel="manifest" href='data:application/manifest+json,{"name":"DEKROU BTP","short_name":"DEKROU BTP","start_url":".","display":"standalone","background_color":"#0f172a","theme_color":"#d97706","icons":[{"src":"https://fav.farm/🏗️","sizes":"512x512","type":"image/png"}]}'>
-
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            brand: {
-              500: '#d97706',
-              600: '#b45309',
-              700: '#92400e'
-            }
-          }
-        }
-      }
-    }
-  </script>
-
-  <style>
-    body { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
-    input, select, textarea { -webkit-user-select: text; user-select: text; }
-    ::-webkit-scrollbar { width: 4px; }
-    ::-webkit-scrollbar-track { background: #0f172a; }
-    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3a3f44">
+<title>Mon Chantier – Suivi BTP</title>
+<link rel="manifest" id="manifest">
+<link rel="icon" id="favicon">
+<link rel="apple-touch-icon" id="appleicon">
+<style>
+:root{--fonce:#3a3f44;--orange:#e07a1f;--orange2:#c4610c;--fond:#f3f1ec;--carte:#fff;--texte:#1d1d1b;--gris:#6b6b66;--rouge:#b3261e;--vert:#2e7d4f;--jaune:#f2c14e;--bord:#e0dcd3}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:var(--texte);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px;line-height:1.4}
+header{background:var(--fonce);color:#fff;padding:14px 16px;padding-top:calc(14px + env(safe-area-inset-top));position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;border-bottom:4px solid var(--orange)}
+header h1{font-size:19px;margin:0;flex:1}
+header button{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5);min-height:40px;padding:0 12px;border-radius:10px;font-size:15px}
+main{max-width:560px;margin:0 auto;padding:14px 14px 100px}
+.carte{background:var(--carte);border:1px solid var(--bord);border-radius:14px;padding:14px;margin-bottom:12px}
+.carte h2{font-size:18px;margin:0 0 6px}
+.carte h3{font-size:16px;margin:0 0 6px}
+.petit{font-size:14px;color:var(--gris)}
+.grille{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--fond);border-radius:10px;padding:10px}
+.stat b{display:block;font-size:18px}
+.stat span{font-size:13px;color:var(--gris)}
+.pos b{color:var(--vert)} .neg b{color:var(--rouge)}
+.barre{height:14px;background:var(--fond);border-radius:8px;overflow:hidden;margin:6px 0}
+.barre i{display:block;height:100%;background:var(--orange)}
+button{font:inherit;min-height:48px;border-radius:12px;border:none;padding:0 16px;cursor:pointer}
+.btn-p{background:var(--orange);color:#fff;width:100%;font-weight:700}
+.btn-s{background:#fff;color:var(--fonce);border:2px solid var(--fonce);width:100%;font-weight:600}
+.btn-d{background:#fff;color:var(--rouge);border:1px solid var(--rouge);width:100%}
+.rangee{display:flex;gap:8px;flex-wrap:wrap}
+.rangee>*{flex:1 1 140px}
+label{display:block;font-size:14px;color:var(--gris);margin:10px 0 4px}
+input,select,textarea{width:100%;font:inherit;min-height:48px;padding:8px 12px;border:1px solid var(--bord);border-radius:10px;background:#fff}
+.onglets{display:flex;gap:6px;overflow-x:auto;margin:6px 0 12px;padding-bottom:4px}
+.onglets button{flex:0 0 auto;background:#fff;border:1px solid var(--bord);min-height:44px;font-size:15px}
+.onglets button.actif{background:var(--fonce);color:#fff;border-color:var(--fonce)}
+.ligne{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--bord)}
+.ligne:first-child{border-top:none}
+.ligne>b{white-space:nowrap}
+.x{min-height:40px;min-width:44px;background:transparent;color:var(--rouge);font-size:20px;padding:0}
+.coche{min-height:40px;min-width:44px;background:#fff;border:2px solid var(--fonce);border-radius:10px;font-size:18px;padding:0}
+.coche.ok{background:var(--vert);border-color:var(--vert);color:#fff}
+.alerte{background:#fff7e0;border:1px solid var(--jaune);border-radius:12px;padding:12px;margin-bottom:12px;font-size:15px}
+.alerte.urgent{background:#fdecea;border-color:var(--rouge)}
+.chantier{cursor:pointer}
+.vide{text-align:center;color:var(--gris);padding:22px 8px}
+dialog{border:none;border-radius:16px;padding:0;width:min(92vw,480px);max-height:90vh}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog form{padding:16px}
+dialog h2{margin:0 0 6px;font-size:18px}
+.pied{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--bord);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.pied>div{max-width:560px;margin:0 auto}
+.imprim{display:none}
+@media print{
+ header,.pied,.onglets,button,.noprint,dialog{display:none!important}
+ body{background:#fff;font-size:12pt}
+ .carte{border:1px solid #999;break-inside:avoid}
+ main{padding:0;max-width:none}
+ .imprim{display:block}
+}
+</style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen pb-24 font-sans antialiased">
+<body>
+<header>
+  <button id="retour" style="display:none">‹ Retour</button>
+  <h1 id="titre">Mon Chantier</h1>
+  <button id="menuBtn">Sauvegarde</button>
+</header>
+<main id="app"></main>
+<div class="pied" id="pied"></div>
+<dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
 
-  <!-- Bannière PWA Installation -->
-  <div id="pwaBanner" class="hidden bg-amber-600 text-white px-4 py-2.5 flex justify-between items-center text-xs font-semibold shadow-md sticky top-0 z-40">
-    <span class="flex items-center gap-2">📱 Installer DEKROU BTP sur l'écran d'accueil</span>
-    <button onclick="installPWA()" class="bg-white text-amber-900 px-3 py-1 rounded-lg font-bold text-[11px] shadow hover:bg-slate-100 transition">Installer</button>
-  </div>
+<script>
+"use strict";
+/* ===== Stockage ===== */
+const CLE = "monchantier_btp_v1";
+const SCHEMA = 1;
+let D = charger();
+function charger(){
+  try{ const t=localStorage.getItem(CLE); if(t){ const o=JSON.parse(t); if(o&&o.schema===SCHEMA&&Array.isArray(o.chantiers)) return o; } }catch(e){}
+  return {schema:SCHEMA, chantiers:[], derniereSauvegarde:null, entreprise:""};
+}
+function enregistrer(){ try{ localStorage.setItem(CLE, JSON.stringify(D)); }catch(e){ alert("Impossible d'enregistrer. Exportez une sauvegarde."); } }
 
-  <!-- Toast Notification -->
-  <div id="toastNotification" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900 border border-amber-500/30 text-white px-4 py-2.5 rounded-xl shadow-2xl text-xs font-semibold flex items-center gap-2 transition-all duration-300 opacity-0 pointer-events-none transform translate-y-4">
-    <span id="toastIcon">✨</span>
-    <span id="toastMessage">Notification</span>
-  </div>
+/* ===== Outils ===== */
+const ent = v => { const n=parseInt(String(v).replace(/\s/g,""),10); return isNaN(n)||n<0?0:n; };
+const fcfa = n => (n<0?"-":"") + String(Math.abs(Math.round(n))).replace(/\B(?=(\d{3})+(?!\d))/g," ") + " FCFA";
+const nb = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g," ");
+const auj = () => { const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+const dfr = iso => { if(!iso) return "–"; const [a,m,j]=iso.split("-"); return j+"/"+m+"/"+a; };
+const jours = (a,b) => Math.round((Date.parse(b+"T12:00:00")-Date.parse(a+"T12:00:00"))/86400000);
+const ajoute = (iso,n) => { const d=new Date(iso+"T12:00:00"); d.setDate(d.getDate()+n); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+const id = () => Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const tel = s => { let t=String(s||"").replace(/\D/g,""); if(t.startsWith("225")&&t.length===13) t=t.slice(3); return t.length===10 ? t.replace(/(\d{2})(?=\d)/g,"$1 ").trim() : String(s||""); };
+const $ = s => document.querySelector(s);
 
-  <!-- Header App -->
-  <header class="bg-slate-900/90 border-b border-slate-800 sticky top-0 z-30 backdrop-blur">
-    <div class="max-w-md mx-auto px-4 py-3 flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 bg-amber-500/20 border border-amber-500/40 rounded-xl flex items-center justify-center text-lg shadow-lg">
-          🏗️
-        </div>
-        <div>
-          <h1 class="font-black text-base text-white tracking-tight flex items-center gap-1.5">
-            DEKROU <span class="text-amber-500">BTP</span>
-          </h1>
-          <p class="text-[10px] text-slate-400 font-medium">Suivi de Construction & Projets</p>
-        </div>
-      </div>
-      <div class="flex gap-1.5">
-        <button onclick="openFeedbackModal()" class="bg-slate-800 hover:bg-slate-700 text-amber-400 border border-slate-700 text-xs px-2.5 py-1.5 rounded-xl font-bold transition flex items-center gap-1">
-          💡 Avis
-        </button>
-        <button onclick="openBackupModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs px-2 py-1.5 rounded-xl border border-slate-700">
-          💾 Secours
-        </button>
-      </div>
-    </div>
-  </header>
+const ETAPES_DEFAUT = [["Implantation et fouilles",10],["Fondations",15],["Élévation des murs",20],["Dalle / chaînage",15],["Toiture",10],["Électricité et plomberie",10],["Enduits et carrelage",10],["Peinture et finitions",10]];
+const TYPES_DEP = ["Ciment","Sable / gravier","Fer à béton","Briques / parpaings","Bois / coffrage","Location de matériel","Transport","Électricité / plomberie","Carrelage / peinture","Toiture (charpente, tôles)","Menuiserie (portes, fenêtres)","Autre"];
 
-  <!-- Conteneur Principal -->
-  <main class="max-w-md mx-auto px-4 pt-4 space-y-4">
+/* ===== Calculs (entiers pour l'argent) ===== */
+function calc(c){
+  const encaisse = c.paiements.reduce((s,x)=>s+x.montant,0);
+  const materiaux = c.depenses.reduce((s,x)=>s+x.montant,0);
+  const mo = c.journees.reduce((s,x)=>s+x.jours*x.tarif,0);
+  const depense = materiaux + mo;
+  const resteAEncaisser = c.montant - encaisse;
+  const tresorerie = encaisse - depense;
+  const margePrevue = c.montant - depense;
+  const poidsTotal = c.etapes.reduce((s,x)=>s+x.poids,0);
+  const poidsFait = c.etapes.filter(x=>x.fait).reduce((s,x)=>s+x.poids,0);
+  const avancement = poidsTotal ? Math.round(poidsFait*100/poidsTotal) : 0;
+  const pctDepense = c.montant ? Math.round(depense*100/c.montant) : 0;
+  const retard = c.fin && !c.termine ? jours(c.fin, auj()) : 0;
+  const retardFinal = c.fin && c.termine && c.finReelle ? jours(c.fin, c.finReelle) : 0;
+  const duree = jours(c.debut, c.termine && c.finReelle ? c.finReelle : auj());
+  const margePct = c.montant ? Math.round(margePrevue*100/c.montant) : 0;
+  return {encaisse,materiaux,mo,depense,resteAEncaisser,tresorerie,margePrevue,avancement,pctDepense,retard,retardFinal,duree,margePct};
+}
 
-    <!-- KPI Synthèse BTP -->
-    <section class="bg-gradient-to-br from-slate-900 to-slate-900/80 p-4 rounded-2xl border border-slate-800 shadow-xl relative overflow-hidden">
-      <div class="flex justify-between items-start mb-1">
-        <div class="text-xs font-medium text-slate-400 uppercase tracking-wider">Vue d'ensemble des Chantiers</div>
-      </div>
-      
-      <div id="activeProjectsCount" class="text-3xl font-black text-amber-400 my-1">0 Chantier(s)</div>
-      
-      <div class="grid grid-cols-2 gap-2 pt-3 border-t border-slate-800 mt-2 text-xs">
-        <div>
-          <span class="text-slate-400 block text-[10px]">💰 Total Engagé :</span>
-          <span id="totalSpentBudget" class="font-bold text-emerald-400">0 FCFA</span>
-        </div>
-        <div>
-          <span class="text-slate-400 block text-[10px]">🧱 Dépenses Matériaux :</span>
-          <span id="totalMaterialBudget" class="font-bold text-sky-400">0 FCFA</span>
-        </div>
-      </div>
-    </section>
+/* ===== Navigation ===== */
+let vue = {nom:"liste", cid:null, onglet:"resume"};
+function aller(v){ vue=Object.assign(vue,v); rendre(); window.scrollTo(0,0); }
+$("#retour").onclick=()=>aller({nom:"liste"});
+$("#menuBtn").onclick=()=>aller({nom:"sauvegarde"});
+function rendre(){
+  $("#retour").style.display = vue.nom==="liste"?"none":"";
+  $("#menuBtn").style.display = vue.nom==="sauvegarde"?"none":"";
+  if(vue.nom==="liste") rendreListe(); else if(vue.nom==="chantier") rendreChantier(); else rendreSauvegarde();
+}
+function bandeauSauvegarde(){
+  if(!D.chantiers.length) return "";
+  const ds=D.derniereSauvegarde, age=ds?jours(ds,auj()):null;
+  if(ds&&age<7) return "";
+  return `<div class="alerte noprint">${ds?"Dernière sauvegarde le "+dfr(ds)+" ("+age+" jours).":"Aucune sauvegarde faite."} Vos données sont seulement sur ce téléphone. <a href="#" id="lienSauv">Sauvegarder</a></div>`;
+}
+function brancherSauv(){ const l=$("#lienSauv"); if(l) l.onclick=e=>{e.preventDefault();aller({nom:"sauvegarde"});}; }
 
-    <!-- Recherche textuelle & Sélecteur -->
-    <div class="space-y-2">
-      <input type="text" id="searchInput" oninput="renderProjects()" placeholder="🔍 Rechercher projet, client, lieu ou entrepreneur..." 
-             class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-500 transition">
-    </div>
+/* ===== Liste ===== */
+function rendreListe(){
+  $("#titre").textContent="Mes chantiers";
+  let h=bandeauSauvegarde();
+  if(D.chantiers.some(c=>c.exemple)) h+=`<div class="alerte noprint">Ces chantiers sont des <b>exemples</b> pour découvrir l'application. Les montants sont des estimations. <a href="#" id="effEx">Effacer les exemples</a> quand vous commencez les vôtres.</div>`;
+  if(!D.chantiers.length) h+=`<div class="carte vide"><p><b>Aucun chantier pour l'instant.</b></p><p class="petit">Suivez l'avancement, l'argent reçu du client et vos dépenses, chantier par chantier.</p><button class="btn-s" id="exemple">Voir un exemple rempli</button></div>`;
+  const tri=[...D.chantiers].sort((a,b)=>(a.termine-b.termine)||b.debut.localeCompare(a.debut));
+  for(const c of tri){
+    const k=calc(c);
+    h+=`<div class="carte chantier" data-id="${c.id}">
+      <h2>${esc(c.nom)} ${c.termine?'<span class="petit">(terminé)</span>':''}</h2>
+      <div class="petit">${esc(c.client)}${c.lieu?" · "+esc(c.lieu):""}</div>
+      <div class="barre"><i style="width:${k.avancement}%"></i></div>
+      <div class="petit">Avancement ${k.avancement} %${k.retard>0?' · <b style="color:var(--rouge)">'+k.retard+' j de retard</b>':''}</div>
+      <div class="grille" style="margin-top:8px">
+        <div class="stat"><b>${fcfa(k.resteAEncaisser)}</b><span>reste à encaisser</span></div>
+        <div class="stat ${k.tresorerie>=0?'pos':'neg'}"><b>${fcfa(k.tresorerie)}</b><span>caisse du chantier</span></div>
+      </div></div>`;
+  }
+  $("#app").innerHTML=h;
+  $("#pied").innerHTML=`<div><button class="btn-p" id="nouveau">+ Nouveau chantier</button></div>`;
+  $("#nouveau").onclick=()=>formChantier();
+  const ex=$("#exemple"); if(ex) ex.onclick=chargerExemple;
+  const ef=$("#effEx"); if(ef) ef.onclick=e=>{e.preventDefault();effacerExemples();};
+  document.querySelectorAll(".chantier").forEach(el=>el.onclick=()=>aller({nom:"chantier",cid:el.dataset.id,onglet:"resume"}));
+  brancherSauv();
+}
 
-    <!-- Liste des Chantiers -->
-    <section id="projectsList" class="space-y-3"></section>
+/* ===== Détail ===== */
+const ONGLETS=[["resume","Résumé"],["etapes","Étapes"],["paiements","Paiements client"],["depenses","Matériaux"],["journees","Ouvriers"],["journal","Journal"],["histo","Historique"]];
+const cour = () => D.chantiers.find(x=>x.id===vue.cid);
 
-  </main>
+function rendreChantier(){
+  const c=cour(); if(!c){aller({nom:"liste"});return;}
+  const k=calc(c);
+  $("#titre").textContent=c.nom;
+  let h=bandeauSauvegarde()+alertes(c,k);
+  h+=`<div class="onglets">${ONGLETS.map(([o,t])=>`<button data-o="${o}" class="${vue.onglet===o?'actif':''}">${t}</button>`).join("")}</div>`;
+  h+=`<div class="imprim"><h2>${esc(D.entreprise||"")} – Point de chantier</h2><p>${esc(c.nom)} · Client : ${esc(c.client)} · ${dfr(auj())}</p></div>`;
+  const o=vue.onglet;
+  if(o==="resume") h+=resume(c,k);
+  else if(o==="etapes") h+=etapes(c,k);
+  else if(o==="paiements") h+=liste("paiements",c.paiements,x=>`${dfr(x.date)} – <b>${fcfa(x.montant)}</b>${x.mode?" · "+esc(x.mode):""}`,"Encaissé : "+fcfa(k.encaisse)+" sur "+fcfa(c.montant));
+  else if(o==="depenses") h+=liste("depenses",c.depenses,x=>`${dfr(x.date)} – ${esc(x.type)}${x.detail?" ("+esc(x.detail)+")":""} : <b>${fcfa(x.montant)}</b>`,"Total matériaux et frais : "+fcfa(k.materiaux));
+  else if(o==="journees") h+=liste("journees",c.journees,x=>`${dfr(x.date)} – ${esc(x.nom)} : ${nb(x.jours)} j × ${fcfa(x.tarif)} = <b>${fcfa(x.jours*x.tarif)}</b>`,"Total main-d'œuvre : "+fcfa(k.mo));
+  else if(o==="journal") h+=liste("journal",c.journal,x=>`${dfr(x.date)} – ${esc(x.texte)}`,c.journal.length+" note(s)");
+  else if(o==="histo") h+=historique(c);
+  $("#app").innerHTML=h;
+  document.querySelectorAll(".onglets button").forEach(el=>el.onclick=()=>aller({onglet:el.dataset.o}));
+  document.querySelectorAll("[data-suppr]").forEach(el=>el.onclick=()=>supprLigne(el.dataset.suppr));
+  document.querySelectorAll("[data-etape]").forEach(el=>el.onclick=()=>{ const e=c.etapes.find(x=>x.id===el.dataset.etape); e.fait=!e.fait; e.date=e.fait?auj():null; enregistrer(); rendre(); });
+  const act={etapes:["+ Ajouter une étape",formEtape],paiements:["+ Noter un paiement du client",formPaiement],depenses:["+ Noter un achat",formDepense],journees:["+ Noter des journées",formJournee],journal:["+ Écrire une note",formNote]}[o];
+  $("#pied").innerHTML = act ? `<div><button class="btn-p" id="act">${act[0]}</button></div>`
+    : `<div class="rangee"><button class="btn-p" id="qa">+ Achat</button><button class="btn-p" id="qp">+ Paiement client</button></div>`;
+  if(act) $("#act").onclick=act[1]; else { $("#qa").onclick=formDepense; $("#qp").onclick=formPaiement; }
+  const w=$("#wa"); if(w) w.onclick=()=>partagerWA(c,k);
+  const p=$("#pdf"); if(p) p.onclick=()=>window.print();
+  const m=$("#modif"); if(m) m.onclick=()=>formChantier(c);
+  const t=$("#termine"); if(t) t.onclick=()=>{ c.termine=!c.termine; c.finReelle=c.termine?auj():null; enregistrer(); rendre(); };
+  const s=$("#supprC"); if(s) s.onclick=()=>{ if(confirm("Supprimer définitivement le chantier « "+c.nom+" » et toutes ses données ?")){ D.chantiers=D.chantiers.filter(x=>x.id!==c.id); enregistrer(); aller({nom:"liste"}); } };
+  brancherSauv();
+}
 
-  <!-- Bouton Flottant Ajout Projet -->
-  <div class="fixed bottom-5 left-0 right-0 max-w-md mx-auto px-4 z-20">
-    <button onclick="openNewProjectModal()" class="w-full bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-slate-950 font-black py-3.5 rounded-xl shadow-xl flex items-center justify-center gap-2 text-base active:scale-[0.98] transition">
-      <span class="text-xl">+</span> CRÉER UN NOUVEAU CHANTIER
-    </button>
-  </div>
+function alertes(c,k){
+  if(c.termine) return "";
+  let h="";
+  if(k.tresorerie<0) h+=`<div class="alerte urgent"><b>Vous avancez ${fcfa(-k.tresorerie)} de votre poche.</b> Les dépenses dépassent l'argent reçu du client. Demandez une avance avant d'acheter plus.</div>`;
+  if(k.pctDepense>k.avancement+15 && c.montant) h+=`<div class="alerte"><b>Attention au budget :</b> ${k.pctDepense} % du marché déjà dépensé pour ${k.avancement} % d'avancement.</div>`;
+  if(k.retard>0) h+=`<div class="alerte"><b>Retard :</b> fin prévue le ${dfr(c.fin)}, soit ${k.retard} jour(s) dépassé(s).</div>`;
+  return h;
+}
 
-  <!-- ==================== MODALES ==================== -->
+function resume(c,k){
+  return `<div class="carte">
+    <div class="petit">Client : <b>${esc(c.client)}</b>${c.tel?" · "+esc(tel(c.tel)):""}${c.lieu?"<br>Lieu : "+esc(c.lieu):""}</div>
+    <div class="petit">Début le ${dfr(c.debut)} · fin prévue le ${dfr(c.fin)}</div>
+    <div class="petit">${c.termine&&c.finReelle?`<b>Terminé le ${dfr(c.finReelle)}</b> en ${k.duree} jours${k.retardFinal>0?" ("+k.retardFinal+" j de retard)":k.retardFinal<0?" ("+(-k.retardFinal)+" j d'avance)":" (dans les délais)"}`:`Jour ${k.duree} du chantier`}</div>
+    <div class="barre" style="margin-top:10px"><i style="width:${k.avancement}%"></i></div>
+    <div><b>Avancement : ${k.avancement} %</b></div></div>
+  <div class="carte"><h3>Argent du chantier</h3>
+    <div class="ligne"><span>Montant du marché</span><b>${fcfa(c.montant)}</b></div>
+    <div class="ligne"><span>Reçu du client</span><b>${fcfa(k.encaisse)}</b></div>
+    <div class="ligne"><span>Reste à encaisser</span><b>${fcfa(k.resteAEncaisser)}</b></div>
+    <div class="ligne"><span>Matériaux et frais</span><b>${fcfa(k.materiaux)}</b></div>
+    <div class="ligne"><span>Main-d'œuvre</span><b>${fcfa(k.mo)}</b></div>
+    <div class="ligne"><span>Total dépensé (${k.pctDepense} % du marché)</span><b>${fcfa(k.depense)}</b></div>
+    <div class="grille" style="margin-top:8px">
+      <div class="stat ${k.tresorerie>=0?'pos':'neg'}"><b>${fcfa(k.tresorerie)}</b><span>caisse du chantier (reçu − dépensé)</span></div>
+      <div class="stat ${k.margePrevue>=0?'pos':'neg'}"><b>${fcfa(k.margePrevue)}</b><span>${c.termine?"bénéfice final ("+k.margePct+" % du marché)":"bénéfice si plus aucune dépense"}</span></div>
+    </div></div>
+  <div class="rangee noprint" style="margin-bottom:10px"><button class="btn-s" id="wa">Envoyer le point au client (WhatsApp)</button><button class="btn-s" id="pdf">Imprimer / PDF</button></div>
+  <div class="rangee noprint"><button class="btn-s" id="modif">Modifier le chantier</button><button class="btn-s" id="termine">${c.termine?"Rouvrir":"Marquer terminé"}</button></div>
+  <p class="noprint"><button class="btn-d" id="supprC" style="margin-top:10px">Supprimer le chantier</button></p>`;
+}
 
-  <!-- Modal Nouveau Projet -->
-  <div id="modalNewProject" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-slate-900 w-full max-w-md rounded-t-2xl sm:rounded-2xl border border-slate-800 p-5 space-y-4 max-h-[90vh] overflow-y-auto">
-      <div class="flex justify-between items-center border-b border-slate-800 pb-3">
-        <h3 id="modalProjectTitle" class="font-bold text-base text-white">Nouveau Chantier BTP</h3>
-        <button onclick="closeModal('modalNewProject')" class="text-slate-400 hover:text-white font-bold text-xl">&times;</button>
-      </div>
-      <form id="formNewProject" onsubmit="handleSaveProject(event)" class="space-y-3">
-        <input type="hidden" id="editProjectId">
-        
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">Nom du Projet / Immeuble *</label>
-          <input type="text" id="projName" required placeholder="Ex: Duplex R+1 Villa Riviera" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-white">
-        </div>
+function etapes(c,k){
+  let h=`<div class="carte"><div class="petit" style="margin-bottom:6px"><b>Avancement : ${k.avancement} %</b> · le poids dit combien chaque étape compte dans le total.</div>`;
+  if(!c.etapes.length) h+=`<div class="vide">Aucune étape.</div>`;
+  for(const e of c.etapes){
+    h+=`<div class="ligne"><span><b>${esc(e.nom)}</b><br><span class="petit">Poids ${e.poids}${e.fait&&e.date?" · terminée le "+dfr(e.date):""}</span></span>
+      <span class="rangee" style="flex:0 0 auto"><button class="coche noprint ${e.fait?'ok':''}" data-etape="${e.id}" aria-label="Terminée">${e.fait?"✔":""}</button>
+      <button class="x noprint" data-suppr="etapes:${e.id}" aria-label="Supprimer">×</button></span></div>`;
+  }
+  return h+`</div>`;
+}
 
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">Client / Maître d'Ouvrage *</label>
-          <input type="text" id="projClient" required placeholder="Ex: M. Jean Kouassi" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-white">
-        </div>
+function historique(c){
+  const ev=[{date:c.debut,o:0,t:"<b>Démarrage du chantier</b>",m:0}];
+  c.etapes.filter(e=>e.fait&&e.date).forEach(e=>ev.push({date:e.date,o:1,t:"<b>Étape terminée :</b> "+esc(e.nom),m:0}));
+  c.paiements.forEach(x=>ev.push({date:x.date,o:2,t:"Paiement du client ("+esc(x.mode)+")",m:x.montant}));
+  c.depenses.forEach(x=>ev.push({date:x.date,o:3,t:esc(x.type)+(x.detail?" – "+esc(x.detail):""),m:-x.montant}));
+  c.journees.forEach(x=>ev.push({date:x.date,o:3,t:esc(x.nom)+" : "+nb(x.jours)+" j × "+fcfa(x.tarif),m:-x.jours*x.tarif}));
+  c.journal.forEach(x=>ev.push({date:x.date,o:4,t:"Note : "+esc(x.texte),m:0}));
+  if(c.termine&&c.finReelle) ev.push({date:c.finReelle,o:9,t:"<b>Fin du chantier</b>",m:0});
+  ev.sort((a,b)=>a.date.localeCompare(b.date)||a.o-b.o);
+  let caisse=0;
+  return `<div class="carte"><div class="petit" style="margin-bottom:6px"><b>Tout le chantier, du premier au dernier jour.</b> La caisse = argent reçu − argent dépensé, au fil du temps.</div>`+
+    ev.map(e=>{ caisse+=e.m; return `<div class="ligne"><span><span class="petit">${dfr(e.date)} · jour ${jours(c.debut,e.date)}</span><br>${e.t}${e.m?`<br><span class="petit">Caisse : <b style="color:${caisse<0?'var(--rouge)':'var(--vert)'}">${fcfa(caisse)}</b></span>`:""}</span>${e.m?`<b style="color:${e.m>0?'var(--vert)':'inherit'}">${e.m>0?"+":""}${fcfa(e.m)}</b>`:""}</div>`; }).join("")+`</div>`;
+}
 
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">Téléphone Client (WhatsApp +225) *</label>
-          <input type="tel" id="projPhone" required value="+225 " class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs font-mono font-bold text-amber-400">
-        </div>
+function liste(cle,arr,fmt,total){
+  const tri=[...arr].sort((a,b)=>b.date.localeCompare(a.date));
+  return `<div class="carte"><div class="petit" style="margin-bottom:6px"><b>${total}</b></div>`+
+    (tri.length?tri.map(x=>`<div class="ligne"><span>${fmt(x)}</span><button class="x noprint" data-suppr="${cle}:${x.id}" aria-label="Supprimer">×</button></div>`).join("")
+    :`<div class="vide">Rien de noté pour l'instant.</div>`)+`</div>`;
+}
+function supprLigne(code){
+  const [cle,lid]=code.split(":"); const c=cour();
+  if(!confirm("Supprimer cette ligne ?")) return;
+  c[cle]=c[cle].filter(x=>x.id!==lid); enregistrer(); rendre();
+}
 
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">Localisation du Chantier *</label>
-          <input type="text" id="projLocation" required placeholder="Ex: Bingerville, Carrefour Marché" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-white">
-        </div>
+/* ===== Formulaires ===== */
+function ouvrir(html,onOk){
+  const f=$("#dlgForm");
+  f.innerHTML=html+`<div class="rangee" style="margin-top:16px"><button value="annuler" class="btn-s" type="submit" formnovalidate>Annuler</button><button value="ok" class="btn-p" type="submit">Enregistrer</button></div>`;
+  f.onsubmit=e=>{
+    if(e.submitter&&e.submitter.value==="annuler") return;
+    e.preventDefault();
+    const fd=Object.fromEntries(new FormData(f).entries());
+    if(onOk(fd)!==false){ $("#dlg").close(); enregistrer(); rendre(); }
+  };
+  $("#dlg").showModal();
+}
+const champ=(n,lib,type="number",val="",extra="")=>`<label for="${n}">${lib}</label><input id="${n}" name="${n}" type="${type}" value="${esc(val)}" ${type==="number"?'inputmode="numeric" min="0" step="1"':''} ${extra}>`;
 
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">Budget Total Prévisionnel *</label>
-            <input type="number" id="projBudget" required min="0" placeholder="Ex: 25000000" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs font-bold text-emerald-400">
-          </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">Date de Démarrage *</label>
-            <input type="date" id="projStartDate" required class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2 text-xs text-white">
-          </div>
-        </div>
-
-        <button type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-3 rounded-xl text-xs transition mt-2">Enregistrer le Chantier</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Modal Détail & Suivi du Chantier -->
-  <div id="modalProjectDetail" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-slate-900 w-full max-w-md rounded-t-2xl sm:rounded-2xl border border-slate-800 p-5 space-y-4 max-h-[90vh] overflow-y-auto">
-      <div class="flex justify-between items-center border-b border-slate-800 pb-2">
-        <div>
-          <h3 id="detProjName" class="font-bold text-base text-white">-</h3>
-          <p id="detProjClient" class="text-xs text-amber-400 font-medium">-</p>
-        </div>
-        <button onclick="closeModal('modalProjectDetail')" class="text-slate-400 hover:text-white font-bold text-xl">&times;</button>
-      </div>
-
-      <!-- État d'avancement principal -->
-      <div class="bg-slate-950 p-3 rounded-xl space-y-2 border border-slate-800 text-xs">
-        <div class="flex justify-between items-center">
-          <span class="text-slate-400">Étape Actuelle :</span>
-          <span id="detProjStepBadge" class="font-bold text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/30">-</span>
-        </div>
-        <div class="space-y-1">
-          <div class="flex justify-between text-[11px]">
-            <span class="text-slate-400">Progression globale</span>
-            <span id="detProjProgressPercent" class="font-mono font-bold text-white">0%</span>
-          </div>
-          <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
-            <div id="detProjProgressBar" class="bg-amber-500 h-full w-0 transition-all duration-300"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Changement d'étape -->
-      <div class="space-y-1.5">
-        <label class="block text-xs font-semibold text-slate-300">🏗️ Mettre à jour l'étape du chantier :</label>
-        <select id="stepSelect" onchange="updateProjectStep(this.value)" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-amber-400 font-bold focus:outline-none">
-          <option value="Etude & Terrassement">1. Étude & Terrassement</option>
-          <option value="Fondations & Soubassement">2. Fondations & Soubassement</option>
-          <option value="Elévation des Murs (Gros Œuvre)">3. Élévation des Murs (Gros Œuvre)</option>
-          <option value="Coulage Dalle / Plancher">4. Coulage Dalle / Plancher</option>
-          <option value="Charpente & Couverture">5. Charpente & Couverture</option>
-          <option value="Etanchéité & Plomberie/Electricité">6. Plomberie & Électricité</option>
-          <option value="Enduits & Carrelage">7. Enduits & Carrelage</option>
-          <option value="Peinture & Finitions">8. Peinture & Finitions</option>
-          <option value="Livraison Réception">9. Livraison & Réception</option>
-        </select>
-      </div>
-
-      <!-- Module Ajout Dépense/Matériel -->
-      <div class="space-y-2 pt-2 border-t border-slate-800">
-        <h4 class="text-xs font-bold text-slate-300">➕ Enregistrer un Achat / Dépense</h4>
-        <div class="grid grid-cols-2 gap-2">
-          <input type="text" id="expenseDesc" placeholder="Ex: 100 sacs de ciment" class="bg-slate-950 border border-slate-800 rounded-xl p-2 text-xs text-white">
-          <input type="number" id="expenseAmount" placeholder="Montant FCFA" class="bg-slate-950 border border-slate-800 rounded-xl p-2 text-xs font-bold text-emerald-400">
-        </div>
-        <button onclick="addProjectExpense()" class="w-full bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700 py-2 rounded-xl text-xs font-bold">
-          Ajouter la dépense
-        </button>
-      </div>
-
-      <!-- Historique Dépenses -->
-      <div>
-        <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Historique des Achats & Matériaux</h4>
-        <div id="detProjExpensesList" class="space-y-1.5 max-h-36 overflow-y-auto text-xs"></div>
-      </div>
-
-      <!-- Envoi Rapport WhatsApp -->
-      <button onclick="sendWhatsAppBtpReport()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-xl text-xs shadow-lg transition flex items-center justify-center gap-2">
-        <span>💬 Envoyer Rapport de Chantier au Client (WhatsApp)</span>
-      </button>
-
-      <div class="pt-2 flex gap-2">
-        <button onclick="openEditProjectModal()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-white text-xs py-2 rounded-xl font-semibold">✏️ Modifier</button>
-        <button onclick="deleteCurrentProject()" class="bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 text-xs px-3 py-2 rounded-xl">Supprimer</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal Backup / Secours -->
-  <div id="modalBackup" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-slate-900 w-full max-w-md rounded-t-2xl sm:rounded-2xl border border-slate-800 p-5 space-y-4">
-      <div class="flex justify-between items-center border-b border-slate-800 pb-2">
-        <h3 class="font-bold text-base text-white">Sauvegarde & Secours BTP</h3>
-        <button onclick="closeModal('modalBackup')" class="text-slate-400 hover:text-white font-bold text-xl">&times;</button>
-      </div>
-      <p class="text-xs text-slate-300 leading-relaxed">Données enregistrées localement sur votre appareil.</p>
-      <div class="space-y-2 pt-2">
-        <button onclick="exportDataCSV()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-2">📊 Exporter en Excel / CSV</button>
-        <button onclick="exportDataJSON()" class="w-full bg-slate-800 hover:bg-slate-700 text-white font-semibold py-2.5 rounded-xl text-xs flex items-center justify-center gap-2">📥 Sauvegarde (.JSON)</button>
-        <label class="block w-full bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-300 font-semibold py-2.5 rounded-xl text-xs text-center cursor-pointer">
-          📤 Restaurer un Fichier DEKROU BTP
-          <input type="file" id="importFileInput" accept=".json" onchange="importDataJSON(event)" class="hidden">
-        </label>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODALE RETOURS & AVIS CLIENT -->
-  <div id="feedbackModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-slate-900 w-full max-w-md rounded-2xl border border-amber-500/40 p-5 space-y-4 relative shadow-2xl">
-      <button onclick="closeFeedbackModal()" class="absolute top-3 right-3 text-slate-400 hover:text-white font-bold text-sm">✕</button>
-
-      <div class="text-center space-y-1">
-        <div class="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-400 text-2xl flex items-center justify-center mx-auto mb-1">💬</div>
-        <h3 class="font-black text-lg text-white">Vos impressions comptent !</h3>
-        <p class="text-xs text-slate-400">Aidez-nous à perfectionner DEKROU BTP.</p>
-      </div>
-
-      <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-2 text-xs text-slate-300">
-        <p>Vous utilisez <strong>DEKROU BTP</strong> pour suivre vos chantiers de construction.</p>
-        <p class="text-slate-400 text-[11px]">Quelles fonctionnalités métier aimeriez-vous voir ajouter (ex: gestion du personnel, suivi béton) ?</p>
-      </div>
-
-      <button onclick="sendFeedbackWhatsApp()" 
-        class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-xl text-xs transition shadow-lg flex items-center justify-center gap-2">
-        <span>💬 Envoyer mes retours sur WhatsApp</span>
-      </button>
-
-      <button onclick="closeFeedbackModal()" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs py-2 rounded-xl font-semibold transition">
-        Continuer l'utilisation
-      </button>
-    </div>
-  </div>
-
-  <!-- SCRIPT LOGIQUE JS -->
-  <script>
-    const BTP_STEPS = [
-      "Etude & Terrassement",
-      "Fondations & Soubassement",
-      "Elévation des Murs (Gros Œuvre)",
-      "Coulage Dalle / Plancher",
-      "Charpente & Couverture",
-      "Etanchéité & Plomberie/Electricité",
-      "Enduits & Carrelage",
-      "Peinture & Finitions",
-      "Livraison Réception"
-    ];
-
-    let projects = [];
-    let selectedProjectId = null;
-    let deferredPrompt;
-
-    document.addEventListener("DOMContentLoaded", () => {
-      initDatabase();
-      setupPhonePrefixGuard();
-      registerServiceWorker();
-    });
-
-    // PWA Installation
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      document.getElementById('pwaBanner').classList.remove('hidden');
-    });
-
-    function installPWA() {
-      if (deferredPrompt) {
-        deferredPrompt.prompt();
-        deferredPrompt.userChoice.then(() => {
-          document.getElementById('pwaBanner').classList.add('hidden');
-          deferredPrompt = null;
-        });
-      }
+function formChantier(c){
+  const ed=c&&c.id;
+  ouvrir(`<h2>${ed?"Modifier le chantier":"Nouveau chantier"}</h2>
+    ${champ("nom","Nom du chantier","text",ed?c.nom:"","required placeholder=\"Ex. Villa basse Yopougon\"")}
+    ${champ("client","Nom du client","text",ed?c.client:"","required")}
+    ${champ("tel","Téléphone du client","tel",ed?c.tel:"",'inputmode="tel" placeholder="07 00 00 00 00"')}
+    ${champ("lieu","Lieu","text",ed?c.lieu:"")}
+    ${champ("montant","Montant du marché / devis (FCFA)","number",ed?c.montant:"","required")}
+    ${champ("debut","Date de début","date",ed?c.debut:auj(),"required")}
+    ${champ("fin","Date de fin prévue","date",ed?c.fin:ajoute(auj(),90))}`,
+  fd=>{
+    if(!ent(fd.montant)){ alert("Indiquez le montant du marché."); return false; }
+    const v={nom:fd.nom.trim()||"Chantier",client:fd.client.trim(),tel:fd.tel.trim(),lieu:fd.lieu.trim(),montant:ent(fd.montant),debut:fd.debut||auj(),fin:fd.fin||""};
+    if(ed) Object.assign(c,v);
+    else{
+      const n=Object.assign({id:id(),termine:false,paiements:[],depenses:[],journees:[],journal:[],etapes:ETAPES_DEFAUT.map(([nom,poids])=>({id:id(),nom,poids,fait:false,date:null}))},v);
+      D.chantiers.push(n); vue={nom:"chantier",cid:n.id,onglet:"resume"};
     }
+  });
+}
+function formEtape(){
+  ouvrir(`<h2>Ajouter une étape</h2>${champ("nom","Nom de l'étape","text","","required")}${champ("poids","Poids (importance dans le total)","number","10","required")}`,
+  fd=>{ if(!fd.nom.trim()){alert("Indiquez un nom.");return false;} cour().etapes.push({id:id(),nom:fd.nom.trim(),poids:ent(fd.poids)||1,fait:false,date:null}); });
+}
+function formPaiement(){
+  const k=calc(cour());
+  ouvrir(`<h2>Paiement du client</h2><p class="petit">Reste à encaisser : ${fcfa(k.resteAEncaisser)}</p>${champ("date","Date","date",auj(),"required")}${champ("montant","Montant reçu (FCFA)","number","","required")}
+    <label for="mode">Mode</label><select id="mode" name="mode"><option>Espèces</option><option>Mobile Money</option><option>Virement</option><option>Chèque</option></select>`,
+  fd=>{ const m=ent(fd.montant); if(!m){alert("Indiquez un montant.");return false;} cour().paiements.push({id:id(),date:fd.date||auj(),montant:m,mode:fd.mode}); vue.onglet="paiements"; });
+}
+function formDepense(){
+  ouvrir(`<h2>Achat ou frais</h2>${champ("date","Date","date",auj(),"required")}
+    <label for="type">Type</label><select id="type" name="type">${TYPES_DEP.map(t=>`<option>${t}</option>`).join("")}</select>
+    ${champ("detail","Détail (facultatif)","text","","placeholder=\"Ex. 20 sacs, 1 voyage de sable\"")}
+    ${champ("montant","Montant (FCFA)","number","","required")}`,
+  fd=>{ const m=ent(fd.montant); if(!m){alert("Indiquez un montant.");return false;} cour().depenses.push({id:id(),date:fd.date||auj(),type:fd.type,detail:fd.detail.trim(),montant:m}); vue.onglet="depenses"; });
+}
+function formJournee(){
+  const c=cour(); const noms=[...new Set(c.journees.map(x=>x.nom))];
+  const dernier=c.journees.length?c.journees[c.journees.length-1].tarif:"";
+  ouvrir(`<h2>Journées de travail</h2>${champ("date","Date (ou fin de semaine)","date",auj(),"required")}
+    <label for="nom">Ouvrier ou équipe</label><input id="nom" name="nom" list="noms" required placeholder="Ex. Maçon, Manœuvre">
+    <datalist id="noms">${noms.map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
+    ${champ("jours","Nombre de jours","number","1","required")}${champ("tarif","Tarif d'une journée (FCFA)","number",dernier,"required")}`,
+  fd=>{ const j=ent(fd.jours), t=ent(fd.tarif); if(!j||!t){alert("Indiquez les jours et le tarif.");return false;} c.journees.push({id:id(),date:fd.date||auj(),nom:fd.nom.trim()||"Ouvrier",jours:j,tarif:t}); vue.onglet="journees"; });
+}
+function formNote(){
+  ouvrir(`<h2>Note de chantier</h2>${champ("date","Date","date",auj(),"required")}<label for="texte">Ce qui s'est passé</label><textarea id="texte" name="texte" rows="4" required placeholder="Ex. Pluie, travaux arrêtés. Livraison du fer reportée."></textarea>`,
+  fd=>{ if(!fd.texte.trim()){alert("Écrivez la note.");return false;} cour().journal.push({id:id(),date:fd.date||auj(),texte:fd.texte.trim()}); vue.onglet="journal"; });
+}
 
-    function registerServiceWorker() {
-      if ('serviceWorker' in navigator) {
-        const swCode = `
-          self.addEventListener('install', (e) => self.skipWaiting());
-          self.addEventListener('activate', (e) => self.clients.claim());
-          self.addEventListener('fetch', (e) => e.respondWith(fetch(e.request).catch(() => caches.match(e.request))));
-        `;
-        const blob = new Blob([swCode], { type: 'application/javascript' });
-        navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
-      }
-    }
+/* ===== WhatsApp : point pour le client ===== */
+function partagerWA(c,k){
+  const faites=c.etapes.filter(e=>e.fait).map(e=>"✔ "+e.nom).join("\n");
+  const suivante=c.etapes.find(e=>!e.fait);
+  const t=`*Point de chantier – ${c.nom}*
+${D.entreprise?D.entreprise+" · ":""}${dfr(auj())}
 
-    function showToast(message, icon = "✨") {
-      const toast = document.getElementById("toastNotification");
-      document.getElementById("toastMessage").textContent = message;
-      document.getElementById("toastIcon").textContent = icon;
-      toast.classList.remove("opacity-0", "pointer-events-none", "translate-y-4");
-      setTimeout(() => {
-        toast.classList.add("opacity-0", "pointer-events-none", "translate-y-4");
-      }, 3500);
-    }
+Avancement : *${k.avancement} %*
+${faites||"Aucune étape terminée pour l'instant."}
+${suivante?"Prochaine étape : "+suivante.nom:"Toutes les étapes sont terminées."}
 
-    function setupPhonePrefixGuard() {
-      const phoneInput = document.getElementById("projPhone");
-      phoneInput.addEventListener("input", () => {
-        if (!phoneInput.value.startsWith("+225 ")) {
-          phoneInput.value = "+225 ";
-        }
-      });
-    }
+Montant du marché : ${fcfa(c.montant)}
+Déjà payé : ${fcfa(k.encaisse)}
+*Reste à payer : ${fcfa(k.resteAEncaisser)}*`;
+  let num=String(c.tel||"").replace(/\D/g,""); if(num.length===10) num="225"+num;
+  const base = num.length===13 ? "https://wa.me/"+num : "https://wa.me/";
+  window.open(base+"?text="+encodeURIComponent(t),"_blank");
+}
 
-    function initDatabase() {
-      const saved = localStorage.getItem("vdi_dekrou_btp_projects");
-      if (saved) {
-        try { projects = JSON.parse(saved); } catch (e) { projects = []; }
-      }
-      renderProjects();
-    }
+/* ===== Sauvegarde ===== */
+function rendreSauvegarde(){
+  $("#titre").textContent="Sauvegarde";
+  $("#app").innerHTML=`<div class="carte"><h2>Votre entreprise</h2>${champ("ent","Nom affiché sur les points de chantier","text",D.entreprise||"")}<p class="petit">Enregistré automatiquement.</p></div>
+  <div class="carte"><h2>Protéger vos données</h2>
+    <p class="petit">Vos données restent uniquement sur ce téléphone. Si le navigateur est vidé ou désinstallé, elles disparaissent. Téléchargez une sauvegarde chaque semaine et envoyez-la-vous sur WhatsApp ou par e-mail.</p>
+    <p><b>Dernière sauvegarde :</b> ${D.derniereSauvegarde?dfr(D.derniereSauvegarde):"jamais"}</p>
+    <button class="btn-p" id="exp">Télécharger une sauvegarde</button></div>
+  <div class="carte"><h2>Restaurer</h2><p class="petit">Remplace toutes les données actuelles par celles du fichier.</p><input type="file" id="fic" accept="application/json,.json"></div>
+  <div class="carte"><h2>Démonstration</h2><p class="petit">Recharge les deux chantiers d'exemple (un terminé, un en cours). Vos propres chantiers ne sont pas touchés.</p><button class="btn-s" id="ex2">Recharger les exemples</button></div>`;
+  $("#pied").innerHTML="";
+  $("#ent").oninput=e=>{ D.entreprise=e.target.value.trim(); enregistrer(); };
+  $("#exp").onclick=exporter; $("#fic").onchange=importer; $("#ex2").onclick=chargerExemple;
+}
+function exporter(){
+  D.derniereSauvegarde=auj(); enregistrer();
+  const blob=new Blob([JSON.stringify(D,null,1)],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="mon-chantier-sauvegarde-"+auj()+".json";
+  document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000); rendre();
+}
+function valide(o){
+  if(!o||o.schema!==SCHEMA||!Array.isArray(o.chantiers)) return false;
+  return o.chantiers.every(c=>c&&typeof c.id==="string"&&typeof c.nom==="string"&&Number.isInteger(c.montant)&&/^\d{4}-\d{2}-\d{2}$/.test(c.debut)&&
+    ["paiements","depenses","journees","journal","etapes"].every(k=>Array.isArray(c[k])));
+}
+function importer(e){
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{
+    let o; try{o=JSON.parse(r.result);}catch(_){alert("Fichier illisible.");return;}
+    if(!valide(o)){alert("Ce fichier n'est pas une sauvegarde valide de l'application.");return;}
+    if(!confirm("Remplacer toutes les données actuelles ("+D.chantiers.length+" chantier(s)) par la sauvegarde ("+o.chantiers.length+") ?")) return;
+    D=o; enregistrer(); alert("Sauvegarde restaurée."); aller({nom:"liste"});
+  };
+  r.readAsText(f);
+}
 
-    function saveData() {
-      localStorage.setItem("vdi_dekrou_btp_projects", JSON.stringify(projects));
-      renderProjects();
-    }
+/* ===== Exemples complets (montants = estimations, à remplacer par vos prix) ===== */
+function chargerExemple(){
+  D.chantiers=D.chantiers.filter(c=>!c.exemple);
+  const P=(d,j,m,mode)=>({id:id(),date:d(j),montant:m,mode});
+  const A=(d,j,type,detail,m)=>({id:id(),date:d(j),type,detail,montant:m});
+  const J=(d,j,nom,n,t)=>({id:id(),date:d(j),nom,jours:n,tarif:t});
+  const N=(d,j,texte)=>({id:id(),date:d(j),texte});
 
-    function openBackupModal() { openModal("modalBackup"); }
-    function openFeedbackModal() { openModal("feedbackModal"); }
-    function closeFeedbackModal() { closeModal("feedbackModal"); }
+  /* 1. Villa basse 3 pièces : chantier complet, du premier au dernier jour */
+  const deb=ajoute(auj(),-160), d=n=>ajoute(deb,n);
+  const datesEtapes=[5,20,45,62,80,98,118,130];
+  const journees=[];
+  for(let w=0;w<12;w++){ const j=6+w*7; journees.push(J(d,j,"Maçons (2)",12,7000),J(d,j,"Manœuvres (3)",18,4000)); }
+  for(let w=0;w<4;w++){ const j=90+w*7; journees.push(J(d,j,"Maçons enduits (2)",12,7000),J(d,j,"Manœuvres (2)",12,4000)); }
+  journees.push(J(d,20,"Ferrailleur",8,8000),J(d,55,"Ferrailleur",10,8000),J(d,83,"Charpentier-couvreur",10,8000),
+    J(d,97,"Électricien",12,8000),J(d,97,"Plombier",8,8000),J(d,118,"Carreleur",18,8000),J(d,129,"Peintre",14,7000));
+  D.chantiers.push({id:id(),exemple:true,nom:"Exemple – Villa basse 3 pièces",client:"M. et Mme Kouassi (exemple)",tel:"0700000000",lieu:"Yopougon",
+    montant:16500000,debut:deb,fin:d(120),termine:true,finReelle:d(140),
+    etapes:ETAPES_DEFAUT.map(([nom,poids],i)=>({id:id(),nom,poids,fait:true,date:d(datesEtapes[i])})),
+    paiements:[P(d,0,4950000,"Virement"),P(d,21,3300000,"Virement"),P(d,63,3300000,"Mobile Money"),P(d,99,3300000,"Virement"),P(d,140,1650000,"Espèces")],
+    depenses:[A(d,1,"Autre","piquets, cordeau, chaux",35000),A(d,1,"Transport","",25000),
+      A(d,6,"Ciment","80 sacs",440000),A(d,6,"Sable / gravier","4 voyages de sable",360000),A(d,7,"Sable / gravier","3 voyages de gravier",330000),A(d,8,"Fer à béton","fondations",780000),A(d,8,"Location de matériel","bétonnière 2 semaines",120000),
+      A(d,22,"Briques / parpaings","2 500 agglos",1250000),A(d,23,"Ciment","100 sacs",550000),A(d,23,"Sable / gravier","3 voyages de sable",270000),
+      A(d,48,"Fer à béton","dalle et chaînage",950000),A(d,48,"Bois / coffrage","planches et chevrons",420000),A(d,50,"Ciment","90 sacs",495000),A(d,50,"Sable / gravier","3 voyages de gravier",330000),A(d,52,"Location de matériel","étais",150000),
+      A(d,66,"Toiture (charpente, tôles)","charpente bois",650000),A(d,70,"Toiture (charpente, tôles)","tôles bac alu",1100000),
+      A(d,84,"Électricité / plomberie","câbles, gaines, tuyaux, sanitaires",780000),A(d,84,"Transport","",40000),
+      A(d,100,"Carrelage / peinture","carreaux 110 m²",880000),A(d,101,"Ciment","40 sacs",220000),
+      A(d,112,"Menuiserie (portes, fenêtres)","5 portes, 7 fenêtres",950000),A(d,122,"Carrelage / peinture","peinture intérieure et extérieure",380000)],
+    journees,
+    journal:[N(d,3,"Implantation validée sur place avec le client."),N(d,26,"Deux jours de pluie, coulage reporté."),N(d,50,"Livraison du fer en retard de 5 jours."),
+      N(d,70,"Visite du client : il demande une fenêtre en plus, à facturer en supplément."),N(d,121,"Fin prévue dépassée : retard dû aux pluies et au fer."),
+      N(d,130,"Réception des travaux avec le client. Réserves : 2 prises à reprendre."),N(d,136,"Réserves levées."),N(d,140,"Solde payé. Chantier clôturé.")]});
 
-    function sendFeedbackWhatsApp() {
-      const msg = encodeURIComponent(
-        `👋 Bonjour,\n\nVoici mes retours et suggestions concernant l'application *DEKROU BTP* :\n\n- `
-      );
-      window.open(`https://wa.me/?text=${msg}`, '_blank');
-      closeFeedbackModal();
-    }
+  /* 2. Villa basse 4 pièces : chantier en cours, qui montre les alertes */
+  const deb2=ajoute(auj(),-50), e=n=>ajoute(deb2,n);
+  const j2=[]; for(let w=0;w<7;w++){ const j=6+w*7; j2.push(J(e,j,"Maçons (2)",12,7000),J(e,j,"Manœuvres (3)",18,4000)); }
+  D.chantiers.push({id:id(),exemple:true,nom:"Exemple – Villa basse 4 pièces",client:"Mme Yao (exemple)",tel:"0500000000",lieu:"Bingerville",
+    montant:19000000,debut:deb2,fin:e(130),termine:false,
+    etapes:ETAPES_DEFAUT.map(([nom,poids],i)=>({id:id(),nom,poids,fait:i<2,date:i<2?e([6,24][i]):null})),
+    paiements:[P(e,0,3000000,"Virement")],
+    depenses:[A(e,4,"Ciment","100 sacs",550000),A(e,4,"Sable / gravier","5 voyages",450000),A(e,6,"Fer à béton","fondations",950000),A(e,8,"Location de matériel","bétonnière",120000),
+      A(e,27,"Briques / parpaings","3 000 agglos",1500000),A(e,28,"Ciment","120 sacs",660000),A(e,44,"Fer à béton","chaînage",600000)],
+    journees:j2,
+    journal:[N(e,30,"Le client promet la 2e tranche « la semaine prochaine »."),N(e,45,"Toujours pas de 2e tranche. J'avance l'argent du chantier.")]});
+  D.exempleVu=true; enregistrer(); aller({nom:"liste"});
+}
+function effacerExemples(){ D.chantiers=D.chantiers.filter(c=>!c.exemple); enregistrer(); aller({nom:"liste"}); }
 
-    function openModal(id) {
-      const modal = document.getElementById(id);
-      if (modal) modal.classList.remove("hidden");
-    }
+/* ===== Manifeste et icône (nature morte : briques + niveau) ===== */
+(function(){
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#3a3f44"/><g fill="#e07a1f"><rect x="96" y="300" width="150" height="70" rx="8"/><rect x="266" y="300" width="150" height="70" rx="8"/><rect x="96" y="210" width="65" height="70" rx="8"/><rect x="181" y="210" width="150" height="70" rx="8"/><rect x="351" y="210" width="65" height="70" rx="8"/></g><rect x="96" y="130" width="320" height="50" rx="12" fill="#f3f1ec"/><rect x="226" y="142" width="60" height="26" rx="13" fill="#2e7d4f"/></svg>`;
+  const ico="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+  $("#favicon").href=ico; $("#appleicon").href=ico;
+  const man={name:"Mon Chantier – Suivi BTP",short_name:"Mon Chantier",start_url:".",display:"standalone",background_color:"#f3f1ec",theme_color:"#3a3f44",icons:[{src:ico,sizes:"any",type:"image/svg+xml",purpose:"any"}]};
+  $("#manifest").href="data:application/manifest+json;charset=utf-8,"+encodeURIComponent(JSON.stringify(man));
+})();
 
-    function closeModal(id) {
-      const modal = document.getElementById(id);
-      if (modal) modal.classList.add("hidden");
-    }
-
-    function calculateProgress(stepName) {
-      const index = BTP_STEPS.indexOf(stepName);
-      if (index === -1) return 10;
-      return Math.round(((index + 1) / BTP_STEPS.length) * 100);
-    }
-
-    function renderProjects() {
-      const listEl = document.getElementById("projectsList");
-      const searchVal = document.getElementById("searchInput").value.toLowerCase();
-
-      listEl.innerHTML = "";
-
-      let totalSpent = 0;
-
-      projects.forEach(p => {
-        const spentOnProj = (p.expenses || []).reduce((sum, e) => sum + e.amount, 0);
-        totalSpent += spentOnProj;
-      });
-
-      document.getElementById("activeProjectsCount").textContent = `${projects.length} Chantier(s)`;
-      document.getElementById("totalSpentBudget").textContent = totalSpent.toLocaleString('fr-FR') + " FCFA";
-      document.getElementById("totalMaterialBudget").textContent = totalSpent.toLocaleString('fr-FR') + " FCFA";
-
-      const filtered = projects.filter(p => 
-        p.name.toLowerCase().includes(searchVal) ||
-        p.client.toLowerCase().includes(searchVal) ||
-        p.location.toLowerCase().includes(searchVal) ||
-        p.phone.includes(searchVal)
-      );
-
-      if (filtered.length === 0) {
-        listEl.innerHTML = `<div class="text-center py-10 text-slate-500 text-xs">Aucun chantier enregistré.</div>`;
-        return;
-      }
-
-      filtered.forEach(p => {
-        const spent = (p.expenses || []).reduce((sum, e) => sum + e.amount, 0);
-        const progress = calculateProgress(p.step);
-
-        const card = document.createElement("div");
-        card.className = "bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3 shadow-lg";
-
-        card.innerHTML = `
-          <div class="flex justify-between items-start border-b border-slate-800 pb-2">
-            <div>
-              <span class="bg-amber-500/10 text-amber-400 border border-amber-500/30 text-[10px] font-bold px-2 py-0.5 rounded-full">
-                📍 ${escapeHtml(p.location)}
-              </span>
-              <h4 class="font-bold text-sm text-white mt-1">${escapeHtml(p.name)}</h4>
-              <p class="text-[11px] text-slate-400">Client : <strong class="text-slate-200">${escapeHtml(p.client)}</strong></p>
-            </div>
-            <span class="text-[10px] font-mono font-bold text-amber-400 bg-slate-950 px-2 py-1 rounded-lg border border-slate-800">
-              ${progress}%
-            </span>
-          </div>
-
-          <div class="space-y-1">
-            <div class="flex justify-between text-[11px]">
-              <span class="text-slate-400">Étape : <strong class="text-slate-200">${escapeHtml(p.step)}</strong></span>
-            </div>
-            <div class="w-full bg-slate-950 h-1.5 rounded-full overflow-hidden border border-slate-800">
-              <div class="bg-amber-500 h-full" style="width: ${progress}%"></div>
-            </div>
-          </div>
-
-          <div class="flex justify-between items-center text-xs pt-1 border-t border-slate-800">
-            <span class="text-slate-400">Budget engagé: <strong class="text-emerald-400">${spent.toLocaleString('fr-FR')} FCFA</strong></span>
-            <button onclick="openProjectDetail('${p.id}')" class="bg-slate-800 hover:bg-slate-700 text-amber-400 border border-slate-700 text-xs px-3 py-1.5 rounded-xl font-bold">
-              🏗️ Suivi Chantier
-            </button>
-          </div>
-        `;
-        listEl.appendChild(card);
-      });
-    }
-
-    function openNewProjectModal() {
-      // Invite aux retours au bout de 3 chantiers créés
-      if (projects.length === 3 && !localStorage.getItem("vdi_btp_feedback_prompted")) {
-        localStorage.setItem("vdi_btp_feedback_prompted", "true");
-        openFeedbackModal();
-        return;
-      }
-      document.getElementById("modalProjectTitle").textContent = "Nouveau Chantier BTP";
-      document.getElementById("editProjectId").value = "";
-      document.getElementById("formNewProject").reset();
-      document.getElementById("projPhone").value = "+225 ";
-      openModal("modalNewProject");
-    }
-
-    function handleSaveProject(e) {
-      e.preventDefault();
-      const editId = document.getElementById("editProjectId").value;
-
-      if (editId) {
-        const p = projects.find(x => x.id === editId);
-        if (p) {
-          p.name = document.getElementById("projName").value.trim();
-          p.client = document.getElementById("projClient").value.trim();
-          p.phone = document.getElementById("projPhone").value.trim();
-          p.location = document.getElementById("projLocation").value.trim();
-          p.budget = parseFloat(document.getElementById("projBudget").value);
-          p.startDate = document.getElementById("projStartDate").value;
-        }
-        showToast("Fiche chantier mise à jour.", "✏️");
-      } else {
-        const newProj = {
-          id: "BTP-" + Date.now(),
-          name: document.getElementById("projName").value.trim(),
-          client: document.getElementById("projClient").value.trim(),
-          phone: document.getElementById("projPhone").value.trim(),
-          location: document.getElementById("projLocation").value.trim(),
-          budget: parseFloat(document.getElementById("projBudget").value),
-          startDate: document.getElementById("projStartDate").value,
-          step: "Etude & Terrassement",
-          expenses: [],
-          createdAt: new Date().toISOString()
-        };
-        projects.unshift(newProj);
-        showToast("Chantier créé avec succès !", "🏗️");
-      }
-
-      saveData();
-      closeModal("modalNewProject");
-    }
-
-    function openProjectDetail(id) {
-      selectedProjectId = id;
-      const p = projects.find(x => x.id === id);
-      if (!p) return;
-
-      document.getElementById("detProjName").textContent = p.name;
-      document.getElementById("detProjClient").textContent = `Client : ${p.client} (${p.location})`;
-      document.getElementById("detProjStepBadge").textContent = p.step;
-      document.getElementById("stepSelect").value = p.step;
-
-      const progress = calculateProgress(p.step);
-      document.getElementById("detProjProgressPercent").textContent = `${progress}%`;
-      document.getElementById("detProjProgressBar").style.width = `${progress}%`;
-
-      renderExpensesList(p);
-      openModal("modalProjectDetail");
-    }
-
-    function updateProjectStep(newStep) {
-      const p = projects.find(x => x.id === selectedProjectId);
-      if (!p) return;
-
-      p.step = newStep;
-      saveData();
-      openProjectDetail(p.id);
-      showToast("Étape du chantier mise à jour !", "⚙️");
-    }
-
-    function addProjectExpense() {
-      const p = projects.find(x => x.id === selectedProjectId);
-      if (!p) return;
-
-      const desc = document.getElementById("expenseDesc").value.trim();
-      const amt = parseFloat(document.getElementById("expenseAmount").value);
-
-      if (!desc || isNaN(amt) || amt <= 0) {
-        showToast("Veuillez saisir une description et un montant valide.", "⚠️");
-        return;
-      }
-
-      p.expenses.unshift({
-        id: "EXP-" + Date.now(),
-        desc,
-        amount: amt,
-        date: new Date().toISOString()
-      });
-
-      saveData();
-      document.getElementById("expenseDesc").value = "";
-      document.getElementById("expenseAmount").value = "";
-      renderExpensesList(p);
-      showToast("Dépense enregistrée !", "💰");
-    }
-
-    function renderExpensesList(p) {
-      const container = document.getElementById("detProjExpensesList");
-      container.innerHTML = "";
-
-      if (!p.expenses || p.expenses.length === 0) {
-        container.innerHTML = `<div class="p-2 text-slate-500">Aucun achat enregistré.</div>`;
-        return;
-      }
-
-      p.expenses.forEach(e => {
-        container.innerHTML += `
-          <div class="flex justify-between items-center bg-slate-950 p-2 rounded-xl border border-slate-800/80">
-            <div>
-              <span class="font-semibold text-slate-200">${escapeHtml(e.desc)}</span>
-              <span class="block text-[10px] text-slate-400">${new Date(e.date).toLocaleDateString('fr-FR')}</span>
-            </div>
-            <span class="font-bold text-emerald-400">${e.amount.toLocaleString('fr-FR')} FCFA</span>
-          </div>
-        `;
-      });
-    }
-
-    function sendWhatsAppBtpReport() {
-      const p = projects.find(x => x.id === selectedProjectId);
-      if (!p) return;
-
-      const progress = calculateProgress(p.step);
-      const totalSpent = (p.expenses || []).reduce((sum, e) => sum + e.amount, 0);
-
-      let msg = `🏗️ *RAPPORT DE CHANTIER — DEKROU BTP*\n`;
-      msg += `-----------------------------------\n`;
-      msg += `🏢 *Projet :* ${p.name}\n`;
-      msg += `👤 *Client :* ${p.client}\n`;
-      msg += `📍 *Lieu :* ${p.location}\n`;
-      msg += `-----------------------------------\n`;
-      msg += `⚙️ *Étape Actuelle :* *${p.step}*\n`;
-      msg += `📊 *Progression globale :* *${progress}%*\n`;
-      msg += `💰 *Budget Engagé :* ${totalSpent.toLocaleString('fr-FR')} FCFA\n`;
-      msg += `-----------------------------------\n`;
-      msg += `📋 *DERNIERS ACHATS & ACHEMINEMENTS :*\n`;
-
-      if (p.expenses && p.expenses.length > 0) {
-        p.expenses.slice(0, 5).forEach(e => {
-          msg += `  • ${e.desc} : ${e.amount.toLocaleString('fr-FR')} FCFA\n`;
-        });
-      } else {
-        msg += `  (Aucune dépense récente)\n`;
-      }
-
-      msg += `-----------------------------------\n`;
-      msg += `🔒 *Rapport généré via DEKROU BTP*`;
-
-      const cleanPhone = p.phone.replace(/[^0-9]/g, '');
-      window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`, '_blank');
-    }
-
-    function openEditProjectModal() {
-      const p = projects.find(x => x.id === selectedProjectId);
-      if (!p) return;
-
-      closeModal("modalProjectDetail");
-      document.getElementById("modalProjectTitle").textContent = "Modifier la Fiche Chantier";
-      document.getElementById("editProjectId").value = p.id;
-      document.getElementById("projName").value = p.name;
-      document.getElementById("projClient").value = p.client;
-      document.getElementById("projPhone").value = p.phone;
-      document.getElementById("projLocation").value = p.location;
-      document.getElementById("projBudget").value = p.budget;
-      document.getElementById("projStartDate").value = p.startDate;
-      openModal("modalNewProject");
-    }
-
-    function deleteCurrentProject() {
-      projects = projects.filter(x => x.id !== selectedProjectId);
-      saveData();
-      closeModal("modalProjectDetail");
-      showToast("Chantier supprimé.", "🗑️");
-    }
-
-    function exportDataCSV() {
-      if (projects.length === 0) { showToast("Aucun projet à exporter.", "⚠️"); return; }
-      let csvContent = "data:text/csv;charset=utf-8,Nom Projet,Client,Telephone,Localisation,Etape,Budget total\n";
-      projects.forEach(p => {
-        csvContent += `"${p.name}","${p.client}","${p.phone}","${p.location}","${p.step}",${p.budget}\n`;
-      });
-      const encodedUri = encodeURI(csvContent);
-      const link = document.createElement("a");
-      link.setAttribute("href", encodedUri);
-      link.setAttribute("download", `DEKROU_BTP_Chantiers_${new Date().toISOString().slice(0,10)}.csv`);
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-    }
-
-    function exportDataJSON() {
-      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(projects, null, 2));
-      const downloadAnchor = document.createElement('a');
-      downloadAnchor.setAttribute("href", dataStr);
-      downloadAnchor.setAttribute("download", `DEKROU_BTP_Backup_${new Date().toISOString().slice(0,10)}.json`);
-      document.body.appendChild(downloadAnchor);
-      downloadAnchor.click();
-      downloadAnchor.remove();
-    }
-
-    function importDataJSON(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        try {
-          const imported = JSON.parse(e.target.result);
-          if (Array.isArray(imported)) {
-            projects = imported;
-            saveData();
-            showToast("Données BTP restaurées !", "✅");
-            closeModal("modalBackup");
-          }
-        } catch (err) { showToast("Fichier invalide.", "❌"); }
-      };
-      reader.readAsText(file);
-    }
-
-    function escapeHtml(str) { return str ? str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;") : ''; }
-  </script>
+if(!D.chantiers.length && !D.exempleVu){ chargerExemple(); } else { rendre(); }
+</script>
 </body>
 </html>
