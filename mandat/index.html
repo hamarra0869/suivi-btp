@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1e293b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Mandat">
+<title>Mandat Chantier</title>
+<link rel="manifest" id="lnkManifest">
+<link rel="apple-touch-icon" id="lnkApple">
+<link rel="icon" id="lnkIcon">
+<style>
+:root{--ardoise:#1e293b;--ardoise2:#334155;--jaune:#facc15;--orange:#ea580c;--fond:#f1f5f9;--carte:#fff;--texte:#0f172a;--gris:#526075;--vert:#15803d;--rouge:#b91c1c;--bleu:#1d4ed8;--bord:#cbd5e1}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html,body{background:var(--fond);color:var(--texte);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:17px;line-height:1.4}
+body{padding-bottom:calc(80px + env(safe-area-inset-bottom));overflow-x:hidden}
+header.top{position:sticky;top:0;z-index:5;background:var(--ardoise);color:#fff;padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top));border-bottom:4px solid var(--jaune);display:flex;align-items:center;gap:12px}
+header.top h1{font-size:19px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.top small{display:block;font-size:13px;color:#cbd5e1;font-weight:400;overflow:hidden;text-overflow:ellipsis}
+.btn-back{background:var(--jaune);color:var(--ardoise);border:0;border-radius:10px;min-width:48px;min-height:48px;font-size:26px;font-weight:800;cursor:pointer}
+main{padding:14px;max-width:640px;margin:0 auto}
+h3.sec{margin:8px 0 10px;font-size:17px}
+.card{background:var(--carte);border:2px solid var(--bord);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h3{font-size:17px;margin-bottom:6px}
+.click{cursor:pointer}
+.muted{color:var(--gris);font-size:14px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:12px}
+.stat{background:var(--carte);border:2px solid var(--bord);border-radius:14px;padding:12px}
+.stat.mb{margin-bottom:12px}
+.stat .l{font-size:12px;color:var(--gris);font-weight:700;text-transform:uppercase;letter-spacing:.3px}
+.stat .v{font-size:19px;font-weight:800;margin-top:4px;word-break:break-word}
+.stat.alerte{border-color:var(--orange)} .stat.alerte .v{color:var(--orange)}
+.stat.ok .v{color:var(--vert)} .stat.ko{border-color:var(--rouge)} .stat.ko .v{color:var(--rouge)} .stat.bl .v{color:var(--bleu)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:10px 16px;border-radius:12px;border:2px solid var(--ardoise);background:#fff;color:var(--ardoise);font-size:16px;font-weight:700;cursor:pointer;text-decoration:none;font-family:inherit;text-align:center}
+.btn:active{transform:scale(.98)}
+.btn.prim{background:var(--jaune)}
+.btn.dark{background:var(--ardoise);color:#fff}
+.btn.wa{background:var(--vert);border-color:var(--vert);color:#fff}
+.btn.danger{border-color:var(--rouge);color:var(--rouge)}
+.btn.full{width:100%;margin-bottom:10px}
+.btn.sm{min-height:44px;padding:8px 12px;font-size:15px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.row .btn{flex:1 1 auto}
+.prog{height:14px;background:#e2e8f0;border-radius:7px;overflow:hidden;margin:8px 0 4px;position:relative}
+.prog i{display:block;height:100%;background:var(--orange)}
+.prog.fin i{background:var(--bleu)}
+.line{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px dashed var(--bord)}
+.line:last-child{border-bottom:0}
+.line b{text-align:right;white-space:nowrap}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
+.b-ok{background:#dcfce7;color:var(--vert)} .b-ko{background:#fee2e2;color:var(--rouge)} .b-wait{background:#fef9c3;color:#854d0e} .b-gris{background:#e2e8f0;color:var(--ardoise2)} .b-bl{background:#dbeafe;color:var(--bleu)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;-webkit-overflow-scrolling:touch}
+.chip{flex:0 0 auto;min-height:44px;padding:8px 14px;border-radius:999px;border:2px solid var(--ardoise);background:#fff;font-weight:700;font-size:15px;color:var(--ardoise);cursor:pointer;font-family:inherit}
+.chip.on{background:var(--ardoise);color:var(--jaune)}
+.item{background:#fff;border:2px solid var(--bord);border-left:7px solid var(--jaune);border-radius:12px;padding:12px;margin-bottom:10px}
+.item .t{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.item .t span:last-child{text-align:right;white-space:nowrap}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.thumbs img{width:84px;height:84px;object-fit:cover;border-radius:10px;border:2px solid var(--bord);background:#e2e8f0;cursor:pointer}
+.empty{text-align:center;padding:26px 14px;color:var(--gris)}
+.banner{background:#fff7ed;border:2px solid var(--orange);border-radius:14px;padding:12px;margin-bottom:12px;font-size:15px}
+.banner.info{background:#eff6ff;border-color:var(--bleu)}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--gris);margin-bottom:10px}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:6;background:var(--ardoise);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);border-top:3px solid var(--jaune)}
+nav.tabs button{background:none;border:0;color:#cbd5e1;min-height:62px;font-size:13px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;font-family:inherit}
+nav.tabs button span{font-size:22px;line-height:1}
+nav.tabs button.on{color:var(--jaune);background:var(--ardoise2)}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:10;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;width:100%;max-width:640px;max-height:92vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.sheet h2{font-size:19px;margin-bottom:8px}
+label.f{display:block;font-weight:700;font-size:15px;margin:12px 0 4px}
+input,select,textarea{width:100%;min-height:50px;font-size:17px;padding:10px 12px;border:2px solid var(--bord);border-radius:10px;background:#fff;color:var(--texte);font-family:inherit}
+textarea{min-height:100px}
+input:focus,select:focus,textarea:focus{outline:3px solid var(--jaune);border-color:var(--ardoise)}
+.check{display:flex;align-items:center;gap:12px;margin-top:14px;font-weight:700}
+.check input{width:28px;min-height:28px;height:28px;flex:0 0 28px}
+.quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.quick button{flex:1 1 0;min-height:44px;border:2px solid var(--ardoise);border-radius:10px;background:#fff;font-weight:700;font-size:15px;cursor:pointer;font-family:inherit}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--ardoise);color:#fff;padding:12px 18px;border-radius:12px;z-index:20;font-weight:700;max-width:92%;text-align:center;border:2px solid var(--jaune)}
+.hidden{display:none!important}
+#print{display:none}
+@media print{
+ body{padding:0;background:#fff;font-size:11pt;line-height:1.35}
+ body>*:not(#print){display:none!important}
+ #print{display:block;padding:8mm 10mm;font-family:Georgia,"Times New Roman",serif}
+ #print h1{font-size:15pt;text-align:center;margin-bottom:2px}
+ #print .sub{text-align:center;font-weight:700;margin-bottom:12px}
+ #print h2{font-size:11.5pt;margin:12px 0 4px}
+ #print p{margin:4px 0;text-align:justify}
+ #print table{width:100%;border-collapse:collapse;font-size:10pt;margin:6px 0}
+ #print td,#print th{border:1px solid #555;padding:3px 5px;text-align:left;vertical-align:top}
+ #print .r{text-align:right;white-space:nowrap}
+ #print .sign{display:flex;gap:16px;margin-top:18px;page-break-inside:avoid}
+ #print .sign div{flex:1;border:1px solid #555;min-height:42mm;padding:6px}
+ #print .pied{margin-top:10px;font-size:9pt;color:#444}
+}
+</style>
+</head>
+<body>
+<header class="top" id="top"></header>
+<main id="app"></main>
+<nav class="tabs" id="tabs">
+ <button data-act="tab" data-t="dossiers"><span>📁</span>Dossiers</button>
+ <button data-act="tab" data-t="reglages"><span>⚙️</span>Réglages et sauvegarde</button>
+</nav>
+<div class="modal hidden" id="modal"><div class="sheet"><h2 id="mTitle"></h2><form id="mForm" novalidate></form></div></div>
+<input type="file" id="fileImport" accept=".txt,.json,text/plain,application/json" class="hidden">
+<input type="file" id="filePhoto" accept="image/*" multiple class="hidden">
+<div id="print"></div>
+
+<script>
+'use strict';
+/* ========== Données et utilitaires ========== */
+const KEY = 'mandat_chantier';
+const SCHEMA = 1, VERSION = '1.0';
+const DEF = {v:SCHEMA, settings:{nom:'', titre:'Suivi de chantier pour les familles à l\'étranger', tel:'', cni:'', ville:'Abidjan', devise:'FCFA', nextRF:1}, dossiers:[], lastBackup:null, changes:0};
+const CANAUX = ['Wave','Orange Money','MTN MoMo','Moov Money','Western Union','MoneyGram','Ria','Virement bancaire','Espèces remises en main','Autre'];
+const MODES_V = ['Espèces, de la main à la main','Wave','Orange Money','MTN MoMo','Moov Money','Virement bancaire','Chèque'];
+const IN_FRAME = (() => { try { return window.self !== window.top; } catch(e){ return true; } })();
+
+const clone = o => JSON.parse(JSON.stringify(o));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const pad = n => String(n).padStart(2, '0');
+function isoOf(d){ return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()); }
+function today(){ return isoOf(new Date()); }
+function fd(iso){ if(!iso) return ''; const p = String(iso).split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : String(iso); }
+const MOIS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+function fdLong(iso){ const p = String(iso || today()).split('-').map(Number); return (p[2] === 1 ? '1er' : p[2]) + ' ' + MOIS[p[1]-1] + ' ' + p[0]; }
+function fdTs(ts){ const d = new Date(ts); return pad(d.getDate()) + '/' + pad(d.getMonth()+1) + '/' + d.getFullYear() + ' à ' + pad(d.getHours()) + 'h' + pad(d.getMinutes()); }
+function int(v){ const n = parseInt(String(v == null ? '' : v).replace(/[^\d]/g, ''), 10); return isNaN(n) ? 0 : n; }
+function small(v){ const n = parseInt(String(v == null ? '' : v).trim(), 10); return isNaN(n) || n < 0 ? 0 : n; }
+function grp(n){ const neg = n < 0; const s = String(Math.abs(Math.round(Number(n) || 0))).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); return (neg ? '-' : '') + s; }
+function money(n){ return grp(n) + ' ' + S.settings.devise; }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+const sum = (a, f) => a.reduce((s, x) => s + (Number(f ? f(x) : x.montant) || 0), 0);
+const byDate = a => a.slice().sort((x, y) => String(y.date || '').localeCompare(String(x.date || '')));
+const byDateAsc = a => a.slice().sort((x, y) => String(x.date || '').localeCompare(String(y.date || '')));
+
+/* Montant en toutes lettres (règles françaises), pour la reconnaissance */
+function lettres(n){
+  n = Math.floor(Math.abs(Number(n) || 0));
+  if(n === 0) return 'zéro';
+  const u = ['','un','deux','trois','quatre','cinq','six','sept','huit','neuf','dix','onze','douze','treize','quatorze','quinze','seize','dix-sept','dix-huit','dix-neuf'];
+  const d = ['','dix','vingt','trente','quarante','cinquante','soixante','soixante','quatre-vingt','quatre-vingt'];
+  const cent = x => {
+    let s = ''; const c = Math.floor(x / 100), r = x % 100;
+    if(c > 0){ s = c > 1 ? u[c] + ' cent' : 'cent'; if(c > 1 && r === 0) s += 's'; if(r) s += ' '; }
+    if(r){
+      if(r < 20) s += u[r];
+      else {
+        const t = Math.floor(r / 10), o = r % 10;
+        if(t === 7 || t === 9) s += d[t] + (t === 7 && o === 1 ? ' et ' : '-') + u[10 + o];
+        else { s += d[t]; if(o === 1 && t !== 8) s += ' et un'; else if(o) s += '-' + u[o]; else if(t === 8) s += 's'; }
+      }
+    }
+    return s;
+  };
+  const md = Math.floor(n / 1e9), mi = Math.floor(n % 1e9 / 1e6), th = Math.floor(n % 1e6 / 1000), re = n % 1000, parts = [];
+  if(md) parts.push(cent(md) + ' milliard' + (md > 1 ? 's' : ''));
+  if(mi) parts.push(cent(mi) + ' million' + (mi > 1 ? 's' : ''));
+  if(th) parts.push(th === 1 ? 'mille' : cent(th).replace(/s$/, '') + ' mille');
+  if(re) parts.push(cent(re));
+  return parts.join(' ');
+}
+
+function fixItem(x){ x = (x && typeof x === 'object') ? x : {}; if(!x.id) x.id = uid(); if('montant' in x) x.montant = Math.round(Number(x.montant) || 0); return x; }
+function fixDos(d){
+  d = Object.assign({id:uid(), client:'', clientTel:'', pays:'', objet:'', lieu:'', montant:0, entNom:'', entTel:'', entQualite:'', entCni:'', dateDebut:today(), statut:'actif', lots:[], recus:[], versements:[], journal:[]}, d || {});
+  ['lots','recus','versements','journal'].forEach(k => { d[k] = Array.isArray(d[k]) ? d[k].map(fixItem) : []; });
+  d.lots.forEach(l => { l.avancement = Math.min(100, Math.max(0, Number(l.avancement) || 0)); });
+  d.versements.forEach(v => { if(!Array.isArray(v.photos)) v.photos = []; });
+  d.journal.forEach(e => { if(!Array.isArray(e.photos)) e.photos = []; });
+  d.montant = Math.round(Number(d.montant) || 0);
+  return d;
+}
+function migrate(o){
+  const s = Object.assign(clone(DEF), o);
+  s.settings = Object.assign(clone(DEF.settings), o.settings || {});
+  s.dossiers = (Array.isArray(o.dossiers) ? o.dossiers : []).map(fixDos);
+  delete s.photos; s.v = SCHEMA;
+  return s;
+}
+function load(){ try { const r = localStorage.getItem(KEY); return r ? migrate(JSON.parse(r)) : clone(DEF); } catch(e){ return clone(DEF); } }
+function store(){ try { localStorage.setItem(KEY, JSON.stringify(S)); return true; } catch(e){ toast('Mémoire pleine : faites une sauvegarde'); return false; } }
+function save(){ S.changes = (Number(S.changes) || 0) + 1; store(); }
+let S = load();
+let undoBuf = null;
+function snap(){ undoBuf = JSON.stringify(S); }
+
+/* Calculs d'un dossier */
+function dt(d){
+  const recu = sum(d.recus), verse = sum(d.versements), m = Number(d.montant) || 0, lotsTot = sum(d.lots);
+  const real = d.lots.reduce((s, l) => s + Math.round((Number(l.montant) || 0) * (Number(l.avancement) || 0) / 100), 0);
+  const base = lotsTot || m;
+  return {recu, verse, m, lotsTot, real, enMain:recu - verse, reste:m - verse, clientDoit:m - recu, avance:verse - real,
+    av:base ? Math.round(real * 100 / base) : 0, fin:m ? Math.round(verse * 100 / m) : 0, nSig:d.versements.filter(v => v.signe).length};
+}
+/* Répartition des sommes versées sur les lots, dans l'ordre du devis (comme l'article 4) */
+function couverture(lots, montant){
+  let r = montant, cumul = 0;
+  return lots.map(l => {
+    const m = Number(l.montant) || 0, c = Math.max(0, Math.min(m, r)); r -= c; cumul += m;
+    return {l, c, cumul, pct:m ? Math.round(c * 100 / m) : 0};
+  });
+}
+const situation = x => x.pct >= 100 ? 'Couvert par les fonds remis' : x.pct > 0 ? 'Partiellement couvert (' + x.pct + ' %)' : 'À financer par le solde';
+function nextRF(){ const n = Number(S.settings.nextRF) || 1; S.settings.nextRF = n + 1; return 'RF-' + String(n).padStart(4, '0'); }
+const dosById = id => S.dossiers.find(d => d.id === id);
+
+/* ========== Photos (IndexedDB) ========== */
+const PH = {
+  db:null,
+  open(){
+    if(this.db) return Promise.resolve(this.db);
+    return new Promise((res, rej) => {
+      if(!window.indexedDB) return rej(new Error('indisponible'));
+      const r = indexedDB.open('mandat_chantier_photos', 1);
+      r.onupgradeneeded = () => { r.result.createObjectStore('photos', {keyPath:'id'}); };
+      r.onsuccess = () => { this.db = r.result; res(this.db); };
+      r.onerror = () => rej(r.error);
+    });
+  },
+  tx(mode, fn){ return this.open().then(db => new Promise((res, rej) => { const t = db.transaction('photos', mode), q = fn(t.objectStore('photos')); t.oncomplete = () => res(q ? q.result : undefined); t.onerror = () => rej(t.error); })); },
+  put(p){ return this.tx('readwrite', st => st.put(p)); },
+  get(id){ return this.tx('readonly', st => st.get(id)); },
+  del(id){ return this.tx('readwrite', st => st.delete(id)); },
+  all(){ return this.tx('readonly', st => st.getAll()); }
+};
+const urlCache = {};
+function compress(file){
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 1400 / Math.max(img.naturalWidth, img.naturalHeight));
+      const w = Math.round(img.naturalWidth * k), h = Math.round(img.naturalHeight * k);
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+      cv.getContext('2d').drawImage(img, 0, 0, w, h); URL.revokeObjectURL(url);
+      cv.toBlob(b => b ? res(b) : rej(new Error('compression')), 'image/jpeg', 0.65);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('image')); };
+    img.src = url;
+  });
+}
+function hydrate(){
+  document.querySelectorAll('img[data-ph]:not([src])').forEach(img => {
+    const id = img.dataset.ph;
+    if(urlCache[id]){ img.src = urlCache[id]; return; }
+    PH.get(id).then(p => { if(p && p.blob){ urlCache[id] = URL.createObjectURL(p.blob); img.src = urlCache[id]; } else { img.alt = 'Photo absente'; img.src = 'data:image/gif;base64,R0lGODlhAQABAAAAACw='; } }).catch(() => {});
+  });
+}
+const thumbs = (ids, owner) => ids.length ? `<div class="thumbs">${ids.map(id => `<img data-ph="${id}" data-act="photoView" data-id="${id}" data-o="${owner}" alt="Photo">`).join('')}</div>` : '';
+function blobToDataURL(b){ return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(b); }); }
+function dataURLtoBlob(dv){ const i = dv.indexOf(','), bin = atob(dv.slice(i + 1)), u = new Uint8Array(bin.length); for(let k = 0; k < bin.length; k++) u[k] = bin.charCodeAt(k); return new Blob([u], {type:(dv.slice(0, i).match(/data:([^;]+)/) || [])[1] || 'image/jpeg'}); }
+function usedPhotoIds(){ const s = new Set(); S.dossiers.forEach(d => { d.journal.forEach(e => e.photos.forEach(i => s.add(i))); d.versements.forEach(v => v.photos.forEach(i => s.add(i))); }); return s; }
+function cleanPhotos(){ const used = usedPhotoIds(); PH.all().then(l => l.filter(p => !used.has(p.id)).forEach(p => PH.del(p.id))).catch(() => {}); }
+const photoCount = () => usedPhotoIds().size;
+function ownerOf(d, oid){ return d.journal.find(x => x.id === oid) || d.versements.find(x => x.id === oid); }
+
+/* ========== Interface ========== */
+const UI = {tab:'dossiers', dId:null, sub:'resume'};
+const cur = () => dosById(UI.dId);
+let deferredPrompt = null, persisted = false, photoTarget = null;
+
+function render(){
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === UI.tab));
+  const top = document.getElementById('top'), app = document.getElementById('app'), d = UI.dId ? cur() : null;
+  if(UI.dId && !d) UI.dId = null;
+  if(d){
+    top.innerHTML = `<button class="btn-back" data-act="back" aria-label="Retour">‹</button><h1>${esc(d.client)}<small>${esc(d.objet)}${d.lieu ? ' · ' + esc(d.lieu) : ''}</small></h1>`;
+    app.innerHTML = vDossier(d);
+  } else {
+    top.innerHTML = `<h1>Mandat Chantier<small>${esc(S.settings.nom || 'Suivi des chantiers confiés')}</small></h1>`;
+    app.innerHTML = UI.tab === 'reglages' ? vReglages() : vDossiers();
+  }
+  hydrate();
+}
+function go(){ render(); window.scrollTo(0, 0); }
+const rerenderIf = tab => { if(UI.tab === tab && !UI.dId) render(); };
+
+function backupBanner(){
+  const lb = S.lastBackup, days = lb ? Math.floor((Date.now() - lb) / 86400000) : null, ch = Number(S.changes) || 0;
+  if(lb && days < 7 && ch < 20) return `<p class="muted" style="margin-bottom:12px">✅ Dernière sauvegarde : ${fdTs(lb)}</p>`;
+  const why = !lb ? 'Aucune sauvegarde faite.' : days >= 7 ? 'Dernière sauvegarde il y a ' + days + ' jours.' : ch + ' modifications depuis la dernière sauvegarde.';
+  return `<div class="banner">⚠️ <b>${why}</b> Ces comptes sont votre preuve vis-à-vis du client : ne les gardez pas seulement dans ce téléphone.<div class="row"><button class="btn prim sm" data-act="shareBackup">📤 Envoyer la sauvegarde</button><button class="btn sm" data-act="tab" data-t="reglages">Autres options</button></div></div>`;
+}
+const frameNotice = () => IN_FRAME ? `<div class="banner info">ℹ️ <b>Mode aperçu.</b> Ici, l'impression des reconnaissances, le partage de photos, le téléchargement et l'installation sont bloqués. Tout fonctionne une fois l'appli publiée sur GitHub Pages.</div>` : '';
+
+function vDossiers(){
+  const act = S.dossiers.filter(d => d.statut === 'actif');
+  let main = 0, reste = 0; act.forEach(d => { const t = dt(d); main += t.enMain; reste += t.reste; });
+  let h = frameNotice() + (S.dossiers.length ? backupBanner() : '');
+  if(!S.settings.nom) h += `<div class="banner info">👤 Indiquez votre nom dans <b>Réglages</b> : il figure sur les reconnaissances et les rapports.<div class="row"><button class="btn sm" data-act="tab" data-t="reglages">Ouvrir les réglages</button></div></div>`;
+  if(S.dossiers.length) h += `<div class="grid2"><div class="stat"><div class="l">Dossiers suivis</div><div class="v">${act.length}</div></div>
+    <div class="stat ${main < 0 ? 'ko' : 'bl'}"><div class="l">Fonds en ma possession</div><div class="v">${money(main)}</div></div></div>`;
+  h += `<button class="btn prim full" data-act="newDos">+ Nouveau dossier client</button>`;
+  if(!S.dossiers.length) return h + `<div class="card empty"><p style="font-size:18px;margin-bottom:6px"><b>Bienvenue</b></p><p>Un dossier par client : l'argent qu'il vous envoie, ce que vous remettez à l'entrepreneur, l'avancement des travaux et les preuves.</p>
+    <div class="row"><button class="btn dark" data-act="newDos">Créer mon premier dossier</button><button class="btn" data-act="import">Importer un dossier</button></div></div>`;
+  return h + S.dossiers.map(d => {
+    const t = dt(d);
+    return `<div class="card click" data-act="openDos" data-id="${d.id}" role="button">
+    <div style="display:flex;justify-content:space-between;gap:8px"><h3>${esc(d.client)}</h3><span class="badge ${d.statut === 'actif' ? 'b-wait' : 'b-gris'}">${d.statut === 'actif' ? 'En cours' : 'Terminé'}</span></div>
+    <div class="muted">${esc(d.objet)}${d.lieu ? ' · ' + esc(d.lieu) : ''} · entrepreneur : ${esc(d.entNom)}</div>
+    <div class="prog"><i style="width:${Math.min(100, t.av)}%"></i></div><div class="muted">Travaux réalisés ${t.av} % · payé ${t.fin} %</div>
+    <div class="line"><span>Fonds en ma possession</span><b style="color:${t.enMain < 0 ? 'var(--rouge)' : 'var(--bleu)'}">${money(t.enMain)}</b></div>
+    <div class="line"><span>Reste à verser à l'entrepreneur</span><b>${money(t.reste)}</b></div></div>`;
+  }).join('');
+}
+
+function vDossier(d){
+  const subs = [['resume','Résumé'],['lots','Étapes du devis'],['recus','Argent reçu'],['vers','Versements'],['journal','Journal et photos']];
+  const t = dt(d);
+  let h = `<div class="chips">${subs.map(([k, l]) => `<button class="chip ${UI.sub === k ? 'on' : ''}" data-act="sub" data-t="${k}">${l}</button>`).join('')}</div>`;
+  return h + ({resume:sResume, lots:sLots, recus:sRecus, vers:sVers, journal:sJournal}[UI.sub] || sResume)(d, t);
+}
+function alertes(d, t){
+  let h = '';
+  if(!d.recus.length) h += `<div class="banner">💶 <b>Argent reçu du client : rien n'est saisi.</b> Ajoutez chaque envoi de ${esc(d.client)} (date, montant, canal) pour que le solde en votre possession soit juste.<div class="row"><button class="btn sm" data-act="sub" data-t="recus">Saisir les envois</button></div></div>`;
+  else if(t.enMain < 0) h += `<div class="banner" style="border-color:var(--rouge)">⚠️ Vous avez versé <b>${money(-t.enMain)}</b> de plus que ce que vous avez reçu du client. Un envoi manque peut-être dans « Argent reçu ».</div>`;
+  if(d.lots.length && t.lotsTot !== t.m) h += `<div class="banner">⚠️ Le total des étapes (${money(t.lotsTot)}) ne correspond pas au montant des travaux (${money(t.m)}).</div>`;
+  if(d.versements.some(v => !v.signe)) h += `<div class="banner">✍️ ${d.versements.filter(v => !v.signe).length} reconnaissance(s) de remise de fonds à faire signer.<div class="row"><button class="btn sm" data-act="sub" data-t="vers">Voir les versements</button></div></div>`;
+  const nonEstime = d.lots.find(l => { const x = couverture(d.lots, t.verse).find(y => y.l === l); return x && x.pct > 0 && !l.avancement; });
+  if(nonEstime) h += `<div class="banner info">📏 L'étape « ${esc(nonEstime.designation)} » est déjà payée en partie mais son avancement est à 0 %. Mettez-le à jour après votre visite.<div class="row"><button class="btn sm" data-act="lotAv" data-id="${nonEstime.id}">Mettre à jour</button></div></div>`;
+  return h;
+}
+function sResume(d, t){
+  return alertes(d, t) + `<div class="grid2">
+   <div class="stat ok"><div class="l">Reçu du client</div><div class="v">${money(t.recu)}</div></div>
+   <div class="stat"><div class="l">Versé à l'entrepreneur</div><div class="v">${money(t.verse)}</div></div>
+   <div class="stat ${t.enMain < 0 ? 'ko' : 'bl'}"><div class="l">En ma possession</div><div class="v">${money(t.enMain)}</div></div>
+   <div class="stat alerte"><div class="l">Reste à verser</div><div class="v">${money(t.reste)}</div></div></div>
+  <div class="card"><h3>Travaux et paiements</h3>
+   <div class="muted">Travaux réalisés (estimés) : <b>${t.av} %</b> · ${money(t.real)}</div><div class="prog"><i style="width:${Math.min(100, t.av)}%"></i></div>
+   <div class="muted" style="margin-top:8px">Payé à l'entrepreneur : <b>${t.fin} %</b> · ${money(t.verse)}</div><div class="prog fin"><i style="width:${Math.min(100, t.fin)}%"></i></div>
+   <div class="line" style="margin-top:6px"><span>${t.avance >= 0 ? 'Payé d\'avance (travaux pas encore faits)' : 'Travaux faits mais pas encore payés'}</span><b style="color:${t.avance > 0 ? 'var(--orange)' : 'var(--vert)'}">${money(Math.abs(t.avance))}</b></div>
+   <div class="line"><span>Montant des travaux (accord)</span><b>${money(t.m)}</b></div>
+   <div class="line"><span>Le client doit encore envoyer</span><b>${money(Math.max(0, t.clientDoit))}</b></div>
+   <div class="line"><span>Reconnaissances signées</span><b>${t.nSig} / ${d.versements.length}</b></div></div>
+  <div class="card"><h3>Pour ${esc(d.client)}</h3>
+   <button class="btn wa full" data-act="rapport">📲 Rapport WhatsApp (avec photos)</button>
+   <button class="btn full" data-act="printReleve">🖨 Relevé complet du dossier (PDF)</button>
+   ${d.clientTel ? '' : '<p class="muted">Ajoutez le WhatsApp du client (Modifier) pour lui écrire directement.</p>'}</div>
+  <div class="card"><h3>Entrepreneur</h3><div class="muted">${esc(d.entNom)}${d.entQualite ? ' · ' + esc(d.entQualite) : ''}${d.entTel ? ' · ' + esc(d.entTel) : ''}</div></div>
+  <div class="row"><button class="btn" data-act="editDos">Modifier</button><button class="btn" data-act="toggleStatut">${d.statut === 'actif' ? 'Clôturer' : 'Réouvrir'}</button><button class="btn danger" data-act="delDos">Supprimer</button></div>`;
+}
+function sLots(d, t){
+  const cov = couverture(d.lots, t.verse);
+  let h = `<div class="leg"><span><i style="background:var(--bleu)"></i>payé</span><span><i style="background:var(--orange)"></i>réalisé (estimé)</span></div>`;
+  h += `<button class="btn prim full" data-act="lotAdd">+ Ajouter une étape du devis</button>`;
+  if(!d.lots.length) return h + `<div class="empty">Ajoutez les lots du devis (généralités, terrassement, soubassement...). Sans lots, mettez une seule étape avec le montant total.</div><button class="btn full" data-act="lotUnique">Créer une étape unique de ${money(d.montant)}</button>`;
+  h += cov.map(x => {
+    const l = x.l, av = Number(l.avancement) || 0, alerte = x.pct > av + 10;
+    return `<div class="item" style="border-left-color:${av >= 100 ? 'var(--vert)' : alerte ? 'var(--orange)' : 'var(--jaune)'}">
+     <div class="t"><span>${esc(l.code ? l.code + '. ' : '')}${esc(l.designation)}</span><span>${money(l.montant)}</span></div>
+     <div class="muted" style="margin-top:6px">Payé ${x.pct} % · ${situation(x)}</div><div class="prog fin" style="height:10px"><i style="width:${x.pct}%"></i></div>
+     <div class="muted">Réalisé ${av} %</div><div class="prog" style="height:10px"><i style="width:${av}%"></i></div>
+     ${alerte ? `<p class="muted" style="color:#9a3412">Payé plus vite que réalisé : à surveiller lors de la prochaine visite.</p>` : ''}
+     <div class="row"><button class="btn sm prim" data-act="lotAv" data-id="${l.id}">📏 Avancement</button><button class="btn sm" data-act="lotEdit" data-id="${l.id}">Modifier</button><button class="btn sm danger" data-act="lotDel" data-id="${l.id}">Suppr.</button></div></div>`;
+  }).join('');
+  return h + `<div class="card"><div class="line"><span>Total des étapes</span><b>${money(t.lotsTot)}</b></div><div class="line"><span>Montant de l'accord</span><b>${money(t.m)}</b></div></div>`;
+}
+function sRecus(d, t){
+  let h = `<button class="btn prim full" data-act="recuAdd">+ Enregistrer un envoi du client</button>
+   <div class="stat ok mb"><div class="l">Total reçu de ${esc(d.client)}</div><div class="v">${money(t.recu)}</div><div class="muted" style="margin-top:4px">Le client doit encore envoyer : <b>${money(Math.max(0, t.clientDoit))}</b></div></div>`;
+  const l = byDate(d.recus);
+  return h + (l.length ? l.map(x => `<div class="item" style="border-left-color:var(--vert)"><div class="t"><span>${money(x.montant)}</span><span class="muted">${fd(x.date)}</span></div>
+    <div class="muted">${esc(x.canal || '')}${x.ref ? ' · réf. ' + esc(x.ref) : ''}${x.note ? ' · ' + esc(x.note) : ''}</div>
+    <div class="row"><button class="btn wa sm" data-act="recuAccuse" data-id="${x.id}">📲 Accusé de réception</button><button class="btn sm" data-act="recuEdit" data-id="${x.id}">Modifier</button><button class="btn sm danger" data-act="recuDel" data-id="${x.id}">Suppr.</button></div></div>`).join('')
+    : '<div class="empty">Aucun envoi saisi. Notez chaque envoi avec sa référence de transaction : c\'est votre preuve de ce que vous avez reçu.</div>');
+}
+function sVers(d, t){
+  let h = `<button class="btn prim full" data-act="versAdd">+ Enregistrer un versement à l'entrepreneur</button>
+   <div class="stat mb"><div class="l">Total versé à ${esc(d.entNom || 'l\'entrepreneur')}</div><div class="v">${money(t.verse)}</div><div class="muted" style="margin-top:4px">Reste à verser : <b>${money(t.reste)}</b> · signées : ${t.nSig}/${d.versements.length}</div></div>`;
+  const l = byDate(d.versements);
+  return h + (l.length ? l.map(v => `<div class="item" style="border-left-color:${v.signe ? 'var(--vert)' : 'var(--rouge)'}"><div class="t"><span>${money(v.montant)}</span><span class="badge b-gris">${esc(v.num)}</span></div>
+    <div class="muted">${fd(v.date)}${v.dateIncertaine ? ' (date indicative)' : ''} · ${esc(v.mode || '')}${v.note ? ' · ' + esc(v.note) : ''}</div>
+    <div class="row" style="margin-top:8px"><button class="btn sm" data-act="versSigne" data-id="${v.id}"><span class="badge ${v.signe ? 'b-ok' : 'b-ko'}">${v.signe ? '✓ Signée' : 'À faire signer'}</span></button><button class="btn sm dark" data-act="versPrint" data-id="${v.id}">🖨 Reconnaissance</button></div>
+    ${thumbs(v.photos, v.id)}
+    <div class="row"><button class="btn sm" data-act="addPhoto" data-id="${v.id}">📷 Photo du document signé</button><button class="btn wa sm" data-act="versClient" data-id="${v.id}">📲 Informer ${esc(d.client)}</button><button class="btn wa sm" data-act="versEnt" data-id="${v.id}">📲 Confirmer à l'entrepreneur</button></div>
+    <div class="row"><button class="btn sm" data-act="versEdit" data-id="${v.id}">Modifier</button><button class="btn sm danger" data-act="versDel" data-id="${v.id}">Suppr.</button></div></div>`).join('')
+    : '<div class="empty">Aucun versement. À chaque remise d\'argent : enregistrez-la, imprimez la reconnaissance, faites-la signer, puis photographiez-la.</div>');
+}
+function sJournal(d){
+  const l = byDate(d.journal);
+  return `<button class="btn prim full" data-act="jAdd">+ Noter une visite de chantier</button>` + (l.length ? l.map(e => {
+    const lot = d.lots.find(x => x.id === e.lotId);
+    return `<div class="item"><div class="t"><span>${fd(e.date)}</span><span class="badge b-gris">${lot ? esc(lot.designation) : 'Général'}</span></div>
+    <p style="margin-top:6px;white-space:pre-wrap">${esc(e.texte)}</p>${e.probleme ? `<p class="muted" style="margin-top:4px">⚠️ ${esc(e.probleme)}</p>` : ''}
+    ${thumbs(e.photos, e.id)}
+    <div class="row"><button class="btn sm" data-act="addPhoto" data-id="${e.id}">📷 Photo</button><button class="btn wa sm" data-act="rapportJ" data-id="${e.id}">📲 Envoyer à ${esc(d.client)}</button></div>
+    <div class="row" style="margin-top:8px"><button class="btn sm" data-act="jEdit" data-id="${e.id}">Modifier</button><button class="btn sm danger" data-act="jDel" data-id="${e.id}">Suppr.</button></div></div>`;
+  }).join('') : '<div class="empty">Notez chaque visite avec 2 ou 3 photos prises au même endroit : le client voit l\'évolution d\'une fois à l\'autre.</div>');
+}
+
+function vReglages(){
+  const s = S.settings, np = photoCount();
+  return `<div class="card"><h3>Mes informations</h3>
+  <label class="f" for="sNom">Mon nom complet</label><input id="sNom" value="${esc(s.nom)}" placeholder="Ex : NOM Prénom">
+  <label class="f" for="sTitre">Mon activité (affichée sous mon nom)</label><input id="sTitre" value="${esc(s.titre)}">
+  <label class="f" for="sTel">Mon téléphone</label><input id="sTel" type="tel" inputmode="tel" value="${esc(s.tel)}" placeholder="07 00 00 00 00">
+  <label class="f" for="sCni">Ma pièce d'identité (facultatif)</label><input id="sCni" value="${esc(s.cni)}" placeholder="Ex : CNI n° ...">
+  <p class="muted">Figure seulement sur les reconnaissances imprimées, jamais dans les messages WhatsApp.</p>
+  <label class="f" for="sVille">Ville de signature</label><input id="sVille" value="${esc(s.ville)}">
+  <label class="f" for="sDev">Devise</label><input id="sDev" value="${esc(s.devise)}">
+  <div class="row"><button class="btn prim" data-act="saveSettings">Enregistrer</button></div></div>
+  ${frameNotice()}
+  <div class="card"><h3>Sauvegarde</h3>
+  <p class="muted">Dernière sauvegarde : <b>${S.lastBackup ? fdTs(S.lastBackup) : 'jamais'}</b> · modifications depuis : <b>${Number(S.changes) || 0}</b> · photos : ${np}</p>
+  <button class="btn dark full" data-act="shareBackup" style="margin-top:10px">📤 Envoyer la sauvegarde (sans photos, légère)</button>
+  ${np ? '<button class="btn full" data-act="shareFull">📷 Sauvegarde complète avec photos</button>' : ''}
+  <div class="row" style="margin-top:0"><button class="btn sm" data-act="export">⬇ Télécharger</button><button class="btn sm" data-act="copyBackup">📋 Copier</button></div>
+  <h3 style="margin-top:16px">Restaurer</h3>
+  <div class="row" style="margin-top:4px"><button class="btn sm" data-act="import">⬆ Importer un fichier</button><button class="btn sm" data-act="pasteForm">📥 Coller une sauvegarde</button></div></div>
+  <div class="card"><h3>Installation et hors-ligne</h3>
+  <div class="line"><span>Ouverture sans réseau</span><b>${offlineOK() ? '✅ active' : '⚠️ inactive'}</b></div>
+  <div class="line"><span>Protection des données</span><b>${persisted ? '✅ renforcée' : 'standard'}</b></div>
+  ${deferredPrompt ? '<button class="btn prim full" data-act="install" style="margin-top:10px">Ajouter à l\'écran d\'accueil</button>'
+    : isStandalone() ? '' : '<p class="muted" style="margin-top:6px"><b>Android (Chrome)</b> : menu ⋮ puis « Installer l\'application ».<br><b>iPhone (Safari)</b> : Partager puis « Sur l\'écran d\'accueil ».</p>'}</div>
+  <div class="card"><h3>Zone dangereuse</h3><button class="btn danger full" data-act="wipe">Effacer toutes les données</button></div>
+  <p class="muted" style="text-align:center">Mandat Chantier · version ${VERSION}</p>`;
+}
+function offlineOK(){ return !!(navigator.serviceWorker && navigator.serviceWorker.controller); }
+function isStandalone(){ return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
+
+/* ========== Formulaires ========== */
+const FDOS = [
+  {k:'client', l:'Nom du client', t:'text', req:1, ph:'Ex : NOM Prénom'},
+  {k:'clientTel', l:'WhatsApp du client (avec indicatif s\'il est à l\'étranger)', t:'tel', ph:'Ex : +33 6 12 34 56 78'},
+  {k:'pays', l:'Pays de résidence du client', t:'text', ph:'Ex : France'},
+  {k:'objet', l:'Ouvrage', t:'text', req:1, ph:'Ex : Appartement, villa basse 3 pièces'},
+  {k:'lieu', l:'Lieu des travaux', t:'text', ph:'Ex : quartier, commune'},
+  {k:'montant', l:'Montant des travaux convenu avec l\'entrepreneur', t:'num', req:1},
+  {k:'entNom', l:'Nom de l\'entrepreneur', t:'text', req:1},
+  {k:'entQualite', l:'Profession de l\'entrepreneur (facultatif)', t:'text'},
+  {k:'entTel', l:'Téléphone de l\'entrepreneur', t:'tel'},
+  {k:'entCni', l:'Pièce d\'identité de l\'entrepreneur (facultatif, imprimée seulement)', t:'text'},
+  {k:'dateDebut', l:'Date de début du suivi', t:'date'}
+];
+const FLOT = [
+  {k:'code', l:'N° du lot', t:'text', ph:'Ex : 3'},
+  {k:'designation', l:'Désignation', t:'text', req:1, ph:'Ex : Élévation'},
+  {k:'montant', l:'Montant de l\'étape', t:'num', req:1},
+  {k:'avancement', l:'Réalisé (%)', t:'num', small:1, ph:'0 à 100'}
+];
+const FRECU = [
+  {k:'date', l:'Date de réception', t:'date', req:1},
+  {k:'montant', l:'Montant reçu', t:'num', req:1},
+  {k:'canal', l:'Canal', t:'select', opts:CANAUX},
+  {k:'ref', l:'Référence de la transaction', t:'text', ph:'N° de transfert, code Wave...'},
+  {k:'note', l:'Note', t:'text'}
+];
+const FVERS = [
+  {k:'date', l:'Date du versement', t:'date', req:1},
+  {k:'dateIncertaine', l:'Date approximative (non consignée à l\'époque)', t:'check'},
+  {k:'montant', l:'Montant remis à l\'entrepreneur', t:'num', req:1},
+  {k:'mode', l:'Mode de remise', t:'select', opts:MODES_V},
+  {k:'note', l:'Étape visée ou note', t:'text', ph:'Ex : Fin de l\'élévation'}
+];
+const fJournal = d => [
+  {k:'date', l:'Date de la visite', t:'date', req:1},
+  {k:'lotId', l:'Étape concernée', t:'select', opts:[['', 'Général']].concat(d.lots.map(l => [l.id, (l.code ? l.code + '. ' : '') + l.designation]))},
+  {k:'texte', l:'Ce que vous avez constaté', t:'area', req:1, ph:'Ex : murs montés sur 10 rangées, linteaux en préparation'},
+  {k:'probleme', l:'Problème ou point à suivre (facultatif)', t:'text'}
+];
+
+let formCb = null, formFields = null, formLive = null, confirmCb = null, waTel = '';
+const modal = document.getElementById('modal'), mForm = document.getElementById('mForm');
+function showModal(){ modal.classList.remove('hidden'); }
+function closeModal(){ modal.classList.add('hidden'); formCb = null; formFields = null; formLive = null; confirmCb = null; mForm.innerHTML = ''; }
+function sheet(title, html){ formCb = null; formFields = null; formLive = null; confirmCb = null; document.getElementById('mTitle').textContent = title; mForm.innerHTML = html; showModal(); }
+function openForm(title, fields, vals, cb, live){
+  sheet(title, fields.map(fl => {
+    const v = vals[fl.k], id = 'f_' + fl.k;
+    if(fl.t === 'check') return `<label class="check"><input type="checkbox" id="${id}" ${v ? 'checked' : ''}> ${esc(fl.l)}</label>`;
+    let inp;
+    if(fl.t === 'area') inp = `<textarea id="${id}" placeholder="${esc(fl.ph || '')}">${esc(v || '')}</textarea>`;
+    else if(fl.t === 'select') inp = `<select id="${id}">${fl.opts.map(o => { const p = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(p[0])}" ${p[0] === (v || '') ? 'selected' : ''}>${esc(p[1])}</option>`; }).join('')}</select>`;
+    else if(fl.t === 'num') inp = `<input id="${id}" inputmode="numeric" autocomplete="off" placeholder="${esc(fl.ph || '0')}" value="${v ? esc(String(v)) : ''}">`;
+    else inp = `<input id="${id}" type="${fl.t === 'date' ? 'date' : fl.t === 'tel' ? 'tel' : 'text'}" ${fl.t === 'tel' ? 'inputmode="tel"' : ''} placeholder="${esc(fl.ph || '')}" value="${esc(v || '')}">`;
+    const quick = fl.k === 'avancement' ? `<div class="quick">${[0, 25, 50, 75, 100].map(p => `<button type="button" data-act="setAv" data-id="${p}">${p} %</button>`).join('')}</div>` : '';
+    return `<label class="f" for="${id}">${esc(fl.l)}${fl.req ? ' *' : ''}</label>${inp}${quick}${fl.t === 'num' && !fl.small ? `<div class="muted" id="h_${fl.k}"></div>` : ''}`;
+  }).join('') + `<div id="fLive" class="muted" style="margin-top:12px;font-weight:700;font-size:16px"></div>
+  <div class="row" style="margin-top:16px"><button type="button" class="btn" data-act="closeForm">Annuler</button><button type="submit" class="btn prim">Enregistrer</button></div>`);
+  formCb = cb; formFields = fields; formLive = live || null; updHints();
+}
+function readForm(){
+  const o = {};
+  formFields.forEach(fl => { const el = document.getElementById('f_' + fl.k); o[fl.k] = fl.t === 'check' ? el.checked : fl.t === 'num' ? (fl.small ? small(el.value) : int(el.value)) : el.value.trim(); });
+  return o;
+}
+function updHints(){
+  if(!formFields) return;
+  const v = readForm();
+  formFields.forEach(fl => { if(fl.t === 'num' && !fl.small){ const h = document.getElementById('h_' + fl.k); if(h) h.textContent = v[fl.k] ? '= ' + money(v[fl.k]) + ' (' + lettres(v[fl.k]) + ')' : ''; } });
+  const L = document.getElementById('fLive'); if(L) L.textContent = formLive ? formLive(v) : '';
+}
+mForm.addEventListener('input', e => {
+  if(e.target && e.target.id === 'waTxt'){ const g = document.getElementById('waGo'); if(g) g.href = waUrl(waTel, e.target.value); return; }
+  updHints();
+});
+mForm.addEventListener('submit', e => {
+  e.preventDefault();
+  if(!formCb) return;
+  const v = readForm();
+  for(const fl of formFields) if(fl.req && (fl.t === 'num' ? !(v[fl.k] > 0) : !v[fl.k])){ toast('À remplir : ' + fl.l); return; }
+  const cb = formCb; closeModal(); cb(v);
+});
+modal.addEventListener('click', e => { if(e.target === modal) closeModal(); });
+function askConfirm(msg, cb, okLabel){
+  sheet('Confirmation', `<p style="margin-bottom:14px">${esc(msg)}</p><div class="row"><button type="button" class="btn" data-act="closeForm">Annuler</button><button type="button" class="btn danger" data-act="okConfirm">${esc(okLabel || 'Supprimer')}</button></div>`);
+  confirmCb = cb;
+}
+/* Formulaire générique pour une liste du dossier */
+function listForm(key, fields, title, id, defaults, after){
+  const d = cur(), it = id ? d[key].find(x => x.id === id) : null;
+  openForm((it ? 'Modifier : ' : '') + title, fields, it || defaults, v => {
+    if(it) Object.assign(it, v); else { const n = Object.assign({id:uid()}, v); if(after) after(n); d[key].push(n); }
+    save(); render(); toast('Enregistré');
+  });
+}
+function delFrom(key, id, label){
+  const d = cur(); askConfirm('Supprimer ' + label + ' ?', () => { snap(); d[key] = d[key].filter(x => x.id !== id); save(); render(); toast('Supprimé', true); });
+}
+
+/* ========== WhatsApp et partage ========== */
+function waNum(t){ const s = String(t || '').trim(); let dg = s.replace(/\D/g, ''); if(dg.startsWith('00')) dg = dg.slice(2); else if(!s.startsWith('+') && dg.length === 10) dg = '225' + dg; return dg; }
+function waUrl(tel, txt){ return 'https://wa.me/' + waNum(tel) + '?text=' + encodeURIComponent(txt); }
+function wa(tel, txt){
+  sheet('Message WhatsApp', `<p class="muted">${tel ? 'Envoi à : <b>' + esc(tel) + '</b>' : 'Pas de numéro enregistré : vous choisirez le contact dans WhatsApp.'} Vous pouvez corriger le texte avant l'envoi.</p>
+  <textarea id="waTxt" style="min-height:260px;margin-top:8px">${esc(txt)}</textarea>
+  <div class="row"><a class="btn wa" id="waGo" href="${esc(waUrl(tel, txt))}" target="_blank" rel="noopener">📲 Ouvrir WhatsApp</a><button type="button" class="btn" data-act="copyWa">📋 Copier</button></div>
+  <div class="row"><button type="button" class="btn" data-act="closeForm">Fermer</button></div>`);
+  waTel = tel || '';
+}
+function copyText(txt, okMsg){
+  const fallback = () => {
+    const ta = document.createElement('textarea'); ta.value = txt; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch(e){}
+    ta.remove(); if(okMsg) toast(ok ? okMsg : 'Copie impossible : sélectionnez le texte à la main');
+  };
+  try { if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(() => { if(okMsg) toast(okMsg); }, fallback); return; } } catch(e){}
+  fallback();
+}
+async function shareFiles(files, text, title){
+  if(IN_FRAME || !navigator.canShare) return false;
+  try { if(!navigator.canShare({files})) return false; await navigator.share({files, text, title}); return true; }
+  catch(e){ return e && e.name === 'AbortError' ? 'abort' : false; }
+}
+/* Texte + photos par le menu de partage ; sinon texte seul dans WhatsApp */
+async function sendWithPhotos(tel, txt, ids, nom){
+  const files = [];
+  for(const id of ids){ const p = await PH.get(id).catch(() => null); if(p && p.blob) files.push(new File([p.blob], nom + '-' + (files.length + 1) + '.jpg', {type:'image/jpeg'})); }
+  if(files.length){
+    copyText(txt);
+    const r = await shareFiles(files, txt, nom);
+    if(r === true){ toast('Choisissez WhatsApp puis le destinataire. Le texte est aussi copié.'); return; }
+    if(r === 'abort') return;
+    toast('Photos impossibles à joindre ici : texte seul');
+  }
+  wa(tel, txt);
+}
+function sig(){ const s = S.settings; return (s.nom || '') + (s.titre ? '\n' + s.titre : '') + (s.tel ? '\nTél : ' + s.tel : ''); }
+const icone = (pay, av) => av >= 100 ? '✅' : av > 0 ? '🔶' : pay > 0 ? '💶' : '⬜';
+function txtRapport(d, e){
+  const t = dt(d), cov = couverture(d.lots, t.verse);
+  e = e || byDate(d.journal)[0];
+  let s = `*POINT DE CHANTIER*\n${d.objet}${d.lieu ? ' à ' + d.lieu : ''}\nPour : ${d.client}\nDate : ${fd(today())}\n\n`;
+  if(e){ s += `*Visite du ${fd(e.date)} :*\n${e.texte}\n`; if(e.probleme) s += `⚠️ ${e.probleme}\n`; s += e.photos.length ? `(${e.photos.length} photo(s) jointe(s))\n` : ''; s += '\n'; }
+  if(d.lots.length) s += `*Avancement par étape* (réalisé / payé)\n${cov.map(x => `${icone(x.pct, x.l.avancement)} ${x.l.code ? x.l.code + '. ' : ''}${x.l.designation} : ${x.l.avancement} % / ${x.pct} %`).join('\n')}\nTravaux réalisés (estimation) : *${t.av} %*\n\n`;
+  s += `*Point financier*\nMontant des travaux : ${money(t.m)}\nReçu de vous : ${money(t.recu)}\nVersé à l'entrepreneur : ${money(t.verse)} (${d.versements.length} versement(s), ${t.nSig} reconnaissance(s) signée(s))\nFonds restant en ma possession : ${money(t.enMain)}\nReste à verser à l'entrepreneur : ${money(Math.max(0, t.reste))}`;
+  if(t.avance > 0) s += `\nDont versé d'avance pour les travaux à venir : ${money(t.avance)}`;
+  return s + '\n\n' + sig();
+}
+function txtAccuse(d, r){
+  const t = dt(d);
+  return `Bonjour ${d.client},\n\nJe vous confirme la bonne réception de *${money(r.montant)}* le ${fd(r.date)} par ${r.canal}${r.ref ? ' (réf. ' + r.ref + ')' : ''}, pour les travaux de : ${d.objet}.\n\nTotal reçu de vous à ce jour : ${money(t.recu)}\nDéjà versé à l'entrepreneur : ${money(t.verse)}\nFonds en ma possession : ${money(t.enMain)}\n\nMerci pour votre confiance.\n` + sig();
+}
+function txtVersClient(d, v){
+  const t = dt(d);
+  return `*REMISE DE FONDS À L'ENTREPRENEUR*\n${d.objet}${d.lieu ? ' à ' + d.lieu : ''}\n\nLe ${fd(v.date)}${v.dateIncertaine ? ' (date indicative)' : ''}, j'ai remis *${money(v.montant)}* à ${d.entNom} (${v.mode}).${v.note ? '\nObjet : ' + v.note : ''}\nReconnaissance n° ${v.num} : ${v.signe ? 'signée ✅' : 'en attente de signature'}\n\nCumul versé : ${money(t.verse)} sur ${money(t.m)}\nReste à verser : ${money(Math.max(0, t.reste))}\nFonds restant en ma possession : ${money(t.enMain)}\n\n` + sig();
+}
+function txtVersEnt(d, v){
+  const t = dt(d);
+  return `Bonjour ${d.entNom},\n\nJe vous confirme la remise de *${money(v.montant)}* le ${fd(v.date)} (${v.mode}) pour les travaux de ${d.objet} de ${d.client}${d.lieu ? ' à ' + d.lieu : ''}.\nReconnaissance n° ${v.num}.\n\nCumul versé : ${money(t.verse)} sur ${money(t.m)}\nSolde restant : ${money(Math.max(0, t.reste))}\n\nMerci de m'informer de l'avancement des travaux.\n` + sig();
+}
+
+/* ========== Impression ========== */
+function printHTML(html){
+  if(IN_FRAME){ toast('Impression bloquée dans l\'aperçu : elle marche une fois l\'appli publiée'); return; }
+  document.getElementById('print').innerHTML = html;
+  setTimeout(() => window.print(), 150);
+}
+const tbl = (heads, rows, right) => `<table><tr>${heads.map(h => `<th>${h}</th>`).join('')}</tr>${rows.join('') || `<tr><td colspan="${heads.length}">Aucune donnée</td></tr>`}</table>`;
+const blank = '______________________';
+const LET = n => lettres(n).toUpperCase() + ' (' + grp(n) + ')';
+function printReco(d, v){
+  const s = S.settings, all = byDateAsc(d.versements), idx = all.indexOf(v), jusqua = all.slice(0, idx + 1);
+  const cum = sum(jusqua), m = Number(d.montant) || 0, cov = couverture(d.lots, cum);
+  printHTML(`<h1>RECONNAISSANCE DE REMISE DE FONDS N° ${esc(v.num)}</h1>
+  <p class="sub">ET ENGAGEMENT DE RÉALISATION : ${esc(String(d.objet).toUpperCase())}</p>
+  <p><b>ENTRE LES SOUSSIGNÉS :</b></p>
+  <p>${esc(s.nom || blank)}${s.cni ? ', titulaire de la pièce d\'identité ' + esc(s.cni) : ''}, téléphone : ${esc(s.tel || blank)}, agissant pour le compte de ${esc(d.client)}${d.pays ? ', résidant en ' + esc(d.pays) : ''}, ci-après dénommé(e) <b>« le Remettant »</b>, <b>D'UNE PART,</b></p>
+  <p><b>ET :</b> ${esc(d.entNom || blank)}${d.entQualite ? ', ' + esc(d.entQualite) : ''}${d.entCni ? ', titulaire de la pièce d\'identité ' + esc(d.entCni) : ''}, téléphone : ${esc(d.entTel || blank)}, ci-après dénommé(e) <b>« le Réceptionnaire »</b>, <b>D'AUTRE PART,</b></p>
+  <p><b>IL A ÉTÉ CONVENU ET ARRÊTÉ CE QUI SUIT :</b></p>
+  <h2>Article 1 : Objet</h2>
+  <p>La présente reconnaissance constate la somme remise ce jour par le Remettant au Réceptionnaire et rappelle l'engagement de ce dernier de réaliser par étapes l'ouvrage suivant : ${esc(d.objet)}, au profit de ${esc(d.client)}${d.lieu ? ', à ' + esc(d.lieu) : ''}, conformément au devis convenu.</p>
+  <h2>Article 2 : Fonds remis ce jour</h2>
+  <p>Le Réceptionnaire reconnaît avoir reçu du Remettant, ${esc(String(v.mode || '').toLowerCase())}, la somme de <b>${LET(v.montant)} francs CFA</b>, le ${v.dateIncertaine ? 'à titre indicatif ' : ''}${fdLong(v.date)}.${v.note ? ' Étape visée : ' + esc(v.note) + '.' : ''}</p>
+  <p>Récapitulatif des remises à cette date :</p>
+  ${tbl(['N°', 'Date', 'Mode', 'Montant (FCFA)'], jusqua.map(x => `<tr><td>${esc(x.num)}</td><td>${fd(x.date)}${x.dateIncertaine ? ' (indicative)' : ''}</td><td>${esc(x.mode || '')}</td><td class="r">${grp(x.montant)}</td></tr>`).concat([`<tr><td colspan="3"><b>Total remis</b></td><td class="r"><b>${grp(cum)}</b></td></tr>`]))}
+  <h2>Article 3 : Prix et solde</h2>
+  <p>Le montant des travaux est fixé à ${LET(m)} francs CFA. Après déduction des sommes remises, soit ${LET(cum)} francs CFA, le solde restant dû s'élève à <b>${LET(Math.max(0, m - cum))} francs CFA</b>.</p>
+  ${d.lots.length ? `<h2>Article 4 : Imputation des sommes remises sur les étapes</h2>
+  ${tbl(['Lot', 'Désignation', 'Montant (FCFA)', 'Cumul (FCFA)', 'Situation'], cov.map(x => `<tr><td>${esc(x.l.code || '')}</td><td>${esc(x.l.designation)}</td><td class="r">${grp(x.l.montant)}</td><td class="r">${grp(x.cumul)}</td><td>${situation(x)}</td></tr>`))}
+  <p>Cette répartition est indicative et sert de repère pour le suivi des paiements. État des travaux constaté par le Remettant à la date d'édition : ${d.lots.map(l => esc(l.designation) + ' ' + l.avancement + ' %').join(' ; ')}.</p>` : ''}
+  <h2>Article ${d.lots.length ? 5 : 4} : Engagement du Réceptionnaire</h2>
+  <p>Le Réceptionnaire s'engage à exécuter les travaux correspondants selon les règles de l'art, avec des matériaux de bonne qualité, et à informer le Remettant de leur avancement.</p>
+  <h2>Article ${d.lots.length ? 6 : 5} : Exemplaires</h2>
+  <p>La présente reconnaissance est établie en deux (2) exemplaires originaux, un pour chaque partie.</p>
+  <p><b>Fait à ${esc(s.ville || blank)}, le ${fdLong(v.date)}.</b></p>
+  <div class="sign"><div><b>LE REMETTANT</b><br>${esc(s.nom || '')}<br>« Lu et approuvé, bon pour accord »<br><br>Signature :</div><div><b>LE RÉCEPTIONNAIRE</b><br>${esc(d.entNom || '')}<br>« Lu et approuvé, bon pour accord »<br><br>Signature :</div></div>
+  <p class="pied">Document établi avec Mandat Chantier. Joindre si besoin une copie des pièces d'identité.</p>`);
+}
+function printReleve(d){
+  const t = dt(d), s = S.settings, cov = couverture(d.lots, t.verse);
+  printHTML(`<h1>RELEVÉ DE SUIVI DE CHANTIER</h1><p class="sub">${esc(d.objet)}${d.lieu ? ' à ' + esc(d.lieu) : ''} · pour ${esc(d.client)} · édité le ${fd(today())}</p>
+  <p>Suivi assuré par ${esc(s.nom || blank)}${s.tel ? ' (' + esc(s.tel) + ')' : ''}. Entrepreneur : ${esc(d.entNom)}${d.entTel ? ' (' + esc(d.entTel) + ')' : ''}.</p>
+  <h2>Synthèse</h2>${tbl(['Poste', 'Montant (FCFA)'], [['Montant des travaux', t.m], ['Reçu du client', t.recu], ['Versé à l\'entrepreneur', t.verse], ['Fonds en possession du mandataire', t.enMain], ['Reste à verser à l\'entrepreneur', Math.max(0, t.reste)], ['Travaux réalisés (estimation)', t.real]].map(r => `<tr><td>${r[0]}</td><td class="r">${grp(r[1])}</td></tr>`))}
+  <h2>Argent reçu du client</h2>${tbl(['Date', 'Canal', 'Référence', 'Montant'], byDateAsc(d.recus).map(r => `<tr><td>${fd(r.date)}</td><td>${esc(r.canal || '')}</td><td>${esc(r.ref || '')}</td><td class="r">${grp(r.montant)}</td></tr>`))}
+  <h2>Versements à l'entrepreneur</h2>${tbl(['N°', 'Date', 'Mode', 'Signée', 'Montant'], byDateAsc(d.versements).map(v => `<tr><td>${esc(v.num)}</td><td>${fd(v.date)}${v.dateIncertaine ? ' (ind.)' : ''}</td><td>${esc(v.mode || '')}</td><td>${v.signe ? 'Oui' : 'Non'}</td><td class="r">${grp(v.montant)}</td></tr>`))}
+  <h2>Étapes du devis</h2>${tbl(['Lot', 'Désignation', 'Montant', 'Payé', 'Réalisé'], cov.map(x => `<tr><td>${esc(x.l.code || '')}</td><td>${esc(x.l.designation)}</td><td class="r">${grp(x.l.montant)}</td><td class="r">${x.pct} %</td><td class="r">${x.l.avancement} %</td></tr>`))}
+  <h2>Journal des visites</h2>${tbl(['Date', 'Constat', 'Photos'], byDateAsc(d.journal).map(e => `<tr><td>${fd(e.date)}</td><td>${esc(e.texte)}${e.probleme ? '<br><i>' + esc(e.probleme) + '</i>' : ''}</td><td class="r">${e.photos.length}</td></tr>`))}`);
+}
+
+/* ========== Sauvegarde ========== */
+const backupName = full => 'mandat-chantier-sauvegarde' + (full ? '-complete' : '') + '-' + today() + '.txt';
+function markBackup(){ S.lastBackup = Date.now(); S.changes = 0; store(); render(); }
+function download(text, name){
+  if(IN_FRAME){ toast('Téléchargement bloqué dans l\'aperçu : utilisez Copier'); return false; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type:'text/plain'})); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); return true;
+}
+async function sendBackup(text, name){
+  const r = await shareFiles([new File([text], name, {type:'text/plain'})], 'Sauvegarde Mandat Chantier du ' + fd(today()), 'Sauvegarde Mandat Chantier');
+  if(r === true){ markBackup(); toast('Sauvegarde envoyée'); return; }
+  if(r === 'abort') return;
+  if(IN_FRAME){ toast('Partage bloqué dans l\'aperçu : utilisez Copier'); return; }
+  if(download(text, name)){ markBackup(); toast('Partage indisponible : fichier téléchargé à la place'); }
+}
+async function fullBackupText(){
+  const list = await PH.all().catch(() => []), used = usedPhotoIds(), photos = [];
+  for(const p of list) if(p && p.blob && used.has(p.id)) photos.push({id:p.id, data:await blobToDataURL(p.blob)});
+  return JSON.stringify(Object.assign({}, S, {photos}));
+}
+function importText(txt){
+  let o;
+  try { o = JSON.parse(String(txt).trim()); } catch(err){ toast('Sauvegarde illisible'); return; }
+  if(!o || typeof o !== 'object' || !Array.isArray(o.dossiers) || !o.settings || typeof o.settings !== 'object'){ toast('Ce n\'est pas une sauvegarde Mandat Chantier'); return; }
+  const photos = Array.isArray(o.photos) ? o.photos.filter(p => p && p.id && typeof p.data === 'string' && p.data.startsWith('data:image/')) : [];
+  askConfirm('Remplacer toutes les données actuelles par cette sauvegarde (' + o.dossiers.length + ' dossier(s)' + (photos.length ? ', ' + photos.length + ' photo(s)' : '') + ') ?', async () => {
+    snap(); S = migrate(o); S.changes = 0; store(); UI.dId = null; UI.tab = 'dossiers'; go();
+    let ok = 0; for(const p of photos){ try { await PH.put({id:p.id, blob:dataURLtoBlob(p.data)}); ok++; } catch(e){} }
+    render(); toast('Sauvegarde restaurée' + (photos.length ? ' (' + ok + ' photo(s))' : ''), true);
+  }, 'Restaurer');
+}
+document.getElementById('fileImport').addEventListener('change', e => {
+  const f = e.target.files[0]; e.target.value = ''; if(!f) return;
+  const rd = new FileReader(); rd.onload = () => importText(rd.result); rd.readAsText(f);
+});
+document.getElementById('filePhoto').addEventListener('change', async e => {
+  const files = [...e.target.files]; e.target.value = '';
+  const d = cur(), o = d && ownerOf(d, photoTarget);
+  if(!o || !files.length) return;
+  toast('Compression des photos...');
+  let ok = 0;
+  for(const f of files){ try { const blob = await compress(f), id = uid(); await PH.put({id, blob}); o.photos.push(id); ok++; } catch(err){} }
+  save(); render(); toast(ok ? ok + ' photo(s) ajoutée(s)' : 'Photo impossible à enregistrer sur ce navigateur');
+});
+
+/* ========== Actions ========== */
+function dosForm(d){
+  openForm(d ? 'Modifier le dossier' : 'Nouveau dossier client', FDOS, d || {dateDebut:today()}, v => {
+    if(d){ Object.assign(d, v); save(); render(); toast('Enregistré'); return; }
+    const n = fixDos(Object.assign({id:uid()}, v)); S.dossiers.unshift(n); save();
+    UI.dId = n.id; UI.sub = 'lots'; go(); toast('Dossier créé : ajoutez les étapes du devis');
+  });
+}
+const ACT = {
+  tab:(id, b) => { UI.tab = b.dataset.t; UI.dId = null; go(); },
+  back:() => { UI.dId = null; go(); },
+  openDos:id => { UI.dId = id; UI.sub = 'resume'; go(); },
+  sub:(id, b) => { UI.sub = b.dataset.t; go(); },
+  newDos:() => dosForm(null),
+  editDos:() => dosForm(cur()),
+  toggleStatut:() => { const d = cur(); d.statut = d.statut === 'actif' ? 'termine' : 'actif'; save(); render(); toast(d.statut === 'actif' ? 'Dossier réouvert' : 'Dossier clôturé'); },
+  delDos:() => { const d = cur(); askConfirm('Supprimer le dossier de ' + d.client + ' et toutes ses données ?', () => { snap(); S.dossiers = S.dossiers.filter(x => x !== d); save(); UI.dId = null; go(); toast('Dossier supprimé', true); }); },
+  /* Étapes */
+  lotAdd:() => listForm('lots', FLOT, 'Étape du devis', null, {avancement:0}),
+  lotEdit:id => listForm('lots', FLOT, 'Étape du devis', id),
+  lotDel:id => delFrom('lots', id, 'cette étape'),
+  lotUnique:() => { const d = cur(); d.lots.push({id:uid(), code:'', designation:d.objet || 'Travaux', montant:d.montant, avancement:0}); save(); render(); },
+  lotAv:id => {
+    const d = cur(), l = d.lots.find(x => x.id === id);
+    openForm('Avancement : ' + l.designation, [{k:'avancement', l:'Réalisé (%) constaté sur place', t:'num', small:1}], l, v => {
+      l.avancement = Math.min(100, Math.max(0, v.avancement)); save(); render(); toast('Avancement mis à jour');
+    }, v => 'Valeur réalisée : ' + money(Math.round(l.montant * Math.min(100, v.avancement) / 100)));
+  },
+  setAv:(id) => { const el = document.getElementById('f_avancement'); if(el){ el.value = id; updHints(); } },
+  /* Argent reçu */
+  recuAdd:() => listForm('recus', FRECU, 'Envoi du client', null, {date:today()}),
+  recuEdit:id => listForm('recus', FRECU, 'Envoi du client', id),
+  recuDel:id => delFrom('recus', id, 'cet envoi'),
+  recuAccuse:id => { const d = cur(); wa(d.clientTel, txtAccuse(d, d.recus.find(x => x.id === id))); },
+  /* Versements */
+  versAdd:() => {
+    const d = cur(), t = dt(d);
+    openForm('Versement à l\'entrepreneur', FVERS, {date:today()}, v => {
+      const n = Object.assign({id:uid(), num:nextRF(), signe:false, photos:[]}, v); d.versements.push(n); save(); UI.sub = 'vers'; render();
+      toast('Enregistré : imprimez la reconnaissance ' + n.num + ' et faites-la signer');
+    }, v => v.montant > t.enMain && d.recus.length ? '⚠️ Plus que les fonds en votre possession (' + money(t.enMain) + ')' : v.montant ? 'Reste après versement : ' + money(Math.max(0, t.reste - v.montant)) : '');
+  },
+  versEdit:id => listForm('versements', FVERS, 'Versement', id),
+  versDel:id => delFrom('versements', id, 'ce versement (et ses photos)'),
+  versSigne:id => { const v = cur().versements.find(x => x.id === id); v.signe = !v.signe; save(); render(); if(v.signe && !v.photos.length) toast('Pensez à photographier le document signé 📷'); },
+  versPrint:id => { const d = cur(); printReco(d, d.versements.find(x => x.id === id)); },
+  versClient:id => { const d = cur(), v = d.versements.find(x => x.id === id); sendWithPhotos(d.clientTel, txtVersClient(d, v), v.photos, 'reconnaissance-' + v.num); },
+  versEnt:id => { const d = cur(); wa(d.entTel, txtVersEnt(d, d.versements.find(x => x.id === id))); },
+  /* Journal */
+  jAdd:() => { const d = cur(); listForm('journal', fJournal(d), 'Visite de chantier', null, {date:today(), lotId:''}, n => { n.photos = []; }); },
+  jEdit:id => listForm('journal', fJournal(cur()), 'Visite de chantier', id),
+  jDel:id => delFrom('journal', id, 'cette visite et ses photos'),
+  addPhoto:id => { photoTarget = id; document.getElementById('filePhoto').click(); },
+  photoView:(id, b) => sheet('Photo', `<img src="${urlCache[id] || ''}" alt="Photo" style="width:100%;border-radius:12px;background:#e2e8f0;min-height:120px"><div class="row"><button type="button" class="btn danger" data-act="photoDel" data-id="${id}" data-o="${esc(b.dataset.o)}">Supprimer la photo</button><button type="button" class="btn" data-act="closeForm">Fermer</button></div>`),
+  photoDel:(id, b) => { const oid = b.dataset.o; askConfirm('Supprimer définitivement cette photo ?', () => {
+    const o = cur() && ownerOf(cur(), oid); if(o) o.photos = o.photos.filter(p => p !== id);
+    PH.del(id).catch(() => {}); if(urlCache[id]){ URL.revokeObjectURL(urlCache[id]); delete urlCache[id]; }
+    save(); render(); toast('Photo supprimée'); }); },
+  rapport:() => { const d = cur(), e = byDate(d.journal)[0]; sendWithPhotos(d.clientTel, txtRapport(d, e), e ? e.photos : [], 'chantier-' + today()); },
+  rapportJ:id => { const d = cur(), e = d.journal.find(x => x.id === id); sendWithPhotos(d.clientTel, txtRapport(d, e), e.photos, 'chantier-' + e.date); },
+  printReleve:() => printReleve(cur()),
+  copyWa:() => { const t = document.getElementById('waTxt'); if(t) copyText(t.value, 'Message copié : collez-le dans WhatsApp'); },
+  undo:() => { if(!undoBuf) return; S = migrate(JSON.parse(undoBuf)); undoBuf = null; save(); render(); toast('Action annulée'); },
+  /* Sauvegarde et réglages */
+  export:() => { if(download(JSON.stringify(S), backupName(false))){ markBackup(); toast('Sauvegarde téléchargée'); } },
+  shareBackup:() => sendBackup(JSON.stringify(S), backupName(false)),
+  shareFull:async () => { toast('Préparation de la sauvegarde complète...'); sendBackup(await fullBackupText(), backupName(true)); },
+  copyBackup:() => { copyText(JSON.stringify(S), 'Sauvegarde copiée : collez-la dans une discussion WhatsApp avec vous-même'); markBackup(); },
+  import:() => document.getElementById('fileImport').click(),
+  pasteForm:() => sheet('Coller une sauvegarde', `<p class="muted">Collez ici le texte de sauvegarde.</p><textarea id="pasteTxt" style="min-height:180px;margin-top:8px"></textarea><div class="row"><button type="button" class="btn" data-act="closeForm">Annuler</button><button type="button" class="btn prim" data-act="pasteImport">Restaurer</button></div>`),
+  pasteImport:() => { const t = document.getElementById('pasteTxt'), v = t ? t.value : ''; if(!v.trim()){ toast('Collez d\'abord la sauvegarde'); return; } closeModal(); importText(v); },
+  saveSettings:() => {
+    const s = S.settings, g = id => document.getElementById(id).value.trim();
+    s.nom = g('sNom'); s.titre = g('sTitre'); s.tel = g('sTel'); s.cni = g('sCni'); s.ville = g('sVille'); s.devise = g('sDev') || 'FCFA';
+    save(); render(); toast('Réglages enregistrés');
+  },
+  wipe:() => askConfirm('Effacer TOUTES les données de ce téléphone ? Faites d\'abord une sauvegarde.', () => { snap(); S = clone(DEF); store(); UI.dId = null; UI.tab = 'dossiers'; go(); toast('Données effacées', true); }, 'Tout effacer'),
+  install:() => { if(!deferredPrompt) return; deferredPrompt.prompt(); deferredPrompt.userChoice.finally(() => { deferredPrompt = null; render(); }); },
+  closeForm:() => closeModal(),
+  okConfirm:() => { const cb = confirmCb; closeModal(); if(cb) cb(); }
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if(!b) return;
+  const f = ACT[b.dataset.act]; if(f){ e.preventDefault(); f(b.dataset.id, b); }
+});
+let tT;
+function toast(m, withUndo){
+  let el = document.getElementById('toast');
+  if(!el){ el = document.createElement('div'); el.id = 'toast'; el.className = 'toast'; document.body.appendChild(el); }
+  el.innerHTML = esc(m) + (withUndo && undoBuf ? ' <button class="btn sm prim" data-act="undo" style="margin-left:10px;min-height:40px">Annuler</button>' : '');
+  el.classList.remove('hidden'); clearTimeout(tT); tT = setTimeout(() => el.classList.add('hidden'), withUndo ? 7000 : 3000);
+}
+
+/* ========== PWA ========== */
+function makeIcon(n){
+  const cv = document.createElement('canvas'); cv.width = cv.height = n; const x = cv.getContext('2d'), u = n / 100;
+  x.fillStyle = '#1e293b'; x.fillRect(0, 0, n, n);
+  x.fillStyle = '#facc15'; x.fillRect(26*u, 16*u, 48*u, 62*u);
+  x.fillStyle = '#1e293b'; [30, 40, 50].forEach(y => x.fillRect(33*u, y*u, 34*u, 4*u));
+  x.strokeStyle = '#ea580c'; x.lineWidth = 7*u; x.lineCap = 'round'; x.beginPath(); x.moveTo(36*u, 64*u); x.lineTo(46*u, 72*u); x.lineTo(66*u, 56*u); x.stroke();
+  x.fillStyle = '#ea580c'; x.fillRect(0, 88*u, n, 12*u);
+  return cv.toDataURL('image/png');
+}
+function inlineManifest(){
+  try {
+    const i192 = makeIcon(192), i512 = makeIcon(512), base = location.href.split('#')[0].split('?')[0];
+    const m = {name:'Mandat Chantier', short_name:'Mandat', start_url:base, scope:base.replace(/[^/]*$/, ''), display:'standalone', background_color:'#f1f5f9', theme_color:'#1e293b', icons:[{src:i192, sizes:'192x192', type:'image/png'}, {src:i512, sizes:'512x512', type:'image/png', purpose:'any maskable'}]};
+    document.getElementById('lnkManifest').href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(m));
+    document.getElementById('lnkApple').href = i192; document.getElementById('lnkIcon').href = i192;
+  } catch(e){}
+}
+function setupPWA(){
+  if(IN_FRAME || location.protocol === 'file:') inlineManifest();
+  else fetch('manifest.json', {method:'HEAD', cache:'no-store'}).then(r => {
+    if(!r.ok) throw new Error('absent');
+    document.getElementById('lnkManifest').href = 'manifest.json';
+    document.getElementById('lnkApple').href = 'icon-192.png'; document.getElementById('lnkIcon').href = 'icon-192.png';
+  }).catch(inlineManifest);
+  if(!IN_FRAME && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
+    navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => rerenderIf('reglages')).catch(() => {});
+    navigator.serviceWorker.addEventListener('controllerchange', () => rerenderIf('reglages'));
+  }
+  try { if(navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => p || navigator.storage.persist()).then(p => { persisted = !!p; rerenderIf('reglages'); }).catch(() => {}); } catch(e){}
+}
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; rerenderIf('reglages'); });
+setupPWA();
+render();
+setTimeout(cleanPhotos, 3000);
+</script>
+</body>
+</html>
